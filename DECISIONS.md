@@ -186,3 +186,22 @@ Decision: After `app lift`, the public API is `PixelQueueCore`, `CoreHandle`, `i
 `get_instance`. `run_ops` and its `runOps` binding are removed (or kept strictly as a
 test-only module, not exported by the crate front door).
 Consequences: The front-door/wire stage must expose the real core API, not the harness.
+
+## ADR-023: Crate-level lift for `pixelbot-core`; no front-door/wire
+
+Status: accepted (2026-11-28)
+Context: `dist/` never imports `pixelbot-core`, so the unit has no original call site, no app
+fallback and no shadow to redirect. `rust-anything app front-door`, `app wire` and `app lift`
+operate on `rust/app` and require an app replay; they would add ceremony, not coverage. There is
+no standalone unit-level lift command; `whole-app.md:207-229` describes the lift checklist, and
+line 221 requires a library's cases to become Rust tests.
+Decision: Skip front-door/wire/app lift for this unit. Apply the lift checklist by hand to
+`rust/pixelbot-core`: remove napi bindings, `cdylib`, `src/js.rs`, `src/wire.rs`, `index.cjs` and
+the `.node` artifact; keep `port.rs` as an `rlib` re-exporting only `PixelQueueCore`,
+`CoreHandle`, `init_core` and `get_instance`; make `run_ops` test-only; convert all 40 recorded
+cases into the `recorded_cases_match` Rust test reading `cases.jsonl` unchanged.
+Consequences: `cargo test` is the proof after the lift. `rust-anything gate` still checks the
+old napi contract: its `behavior` check fails because no freshly built `.node` exists, even
+though its other 12 checks pass. That is expected for a lifted library and is recorded in
+`HANDOFF.md`; it is not a behavior mismatch. The Electron main-process milestone starts with
+its own front-door decision after user approval.

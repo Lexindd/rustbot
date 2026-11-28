@@ -1,14 +1,13 @@
-//! The Rust port of `rust/record-harness/index.js`.
+//! Pure Rust port of the original `pixelbot-core` native module.
 //!
-//! The harness is a characterization shim around the original native `pixelbot-core` module.
-//! `run_ops` replays one operation sequence against a fresh core; `PixelQueueCore` and
-//! `CoreHandle` are the pure Rust library API.
-
-#![forbid(unsafe_code)]
+//! `PixelQueueCore` and `CoreHandle` are the library API. `run_ops` mirrors the
+//! `rust/record-harness` characterization shim; it exists only under `#[cfg(test)]`
+//! so the 40 recorded cases run against the library without any JS bindings.
 
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
+#[cfg(test)]
 use serde_json::{json, Value};
 
 const NOT_INIT: &str = "Core not initialized. Call init_core first.";
@@ -233,7 +232,9 @@ impl PixelQueueCore {
 }
 
 /// Replays one operation sequence against a fresh core, mirroring the harness.
-pub fn run_ops(ops: Value) -> Result<Value, String> {
+/// Test-only: it is not part of the library's public API.
+#[cfg(test)]
+fn run_ops(ops: Value) -> Result<Value, String> {
     let ops = ops.as_array().ok_or("ops must be an array")?;
     let mut init = [90, 90, 1000];
     let mut enabled = true;
@@ -264,6 +265,7 @@ pub fn run_ops(ops: Value) -> Result<Value, String> {
     ))
 }
 
+#[cfg(test)]
 fn apply(core: &mut Option<PixelQueueCore>, op: &Value) -> Result<Value, String> {
     let name = op.get("op").and_then(Value::as_str).ok_or("invalid op")?;
     let args = op.get("args").and_then(Value::as_array);
@@ -326,6 +328,7 @@ fn apply(core: &mut Option<PixelQueueCore>, op: &Value) -> Result<Value, String>
     })
 }
 
+#[cfg(test)]
 fn u32_of(value: Option<&Value>) -> u32 {
     value
         .map(|v| {
@@ -342,6 +345,7 @@ fn u32_of(value: Option<&Value>) -> u32 {
         .unwrap_or(0)
 }
 
+#[cfg(test)]
 fn u8_of(value: Option<&Value>) -> Result<u8, String> {
     match u32_of(value) {
         0..=255 => Ok(u32_of(value) as u8),
@@ -349,6 +353,7 @@ fn u8_of(value: Option<&Value>) -> Result<u8, String> {
     }
 }
 
+#[cfg(test)]
 fn i64_of(value: Option<&Value>) -> i64 {
     value
         .map(|v| {
@@ -365,6 +370,7 @@ fn i64_of(value: Option<&Value>) -> i64 {
         .unwrap_or(0)
 }
 
+#[cfg(test)]
 fn key(value: Option<&Value>) -> Result<u64, String> {
     let value = value.ok_or_else(|| "invalid position key".to_string())?;
     if let Some(s) = value.as_str() {
@@ -379,6 +385,7 @@ fn key(value: Option<&Value>) -> Result<u64, String> {
         .ok_or_else(|| "invalid position key".to_string())
 }
 
+#[cfg(test)]
 fn canvas(value: Option<&Value>) -> Vec<u8> {
     value
         .and_then(Value::as_array)
@@ -450,5 +457,62 @@ mod tests {
             run_ops(json!({ "not": "an array" })),
             Err("ops must be an array".into())
         );
+    }
+
+    /// The 40 cases recorded from the original native module through
+    /// `rust/record-harness/index.js`. No case file is edited; this reads it as-is.
+    #[test]
+    fn recorded_cases_match() {
+        const CASES: &str = include_str!("../cases.jsonl");
+        let mut failures = Vec::new();
+        let mut count = 0usize;
+        for (line_no, line) in CASES.lines().enumerate() {
+            if line.trim().is_empty() {
+                continue;
+            }
+            count += 1;
+            let case: Value =
+                serde_json::from_str(line).unwrap_or_else(|e| panic!("case {}: {e}", line_no + 1));
+            let ops = case["args"][0].clone();
+            match run_ops(ops) {
+                Ok(actual) => match case.get("ok") {
+                    Some(expected) if values_equal(expected, &actual) => {}
+                    Some(expected) => failures.push(format!(
+                        "case {}: expected {expected}, got {actual}",
+                        line_no + 1
+                    )),
+                    None => failures.push(format!("case {}: expected an error", line_no + 1)),
+                },
+                Err(err) => match case.get("error") {
+                    Some(_) => {}
+                    None => failures.push(format!("case {}: unexpected error: {err}", line_no + 1)),
+                },
+            }
+        }
+        assert_eq!(count, 40, "recorded case count changed");
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+    /// ADR-005: integers match exactly, floats within 1e-9 relative / absolute below 1.
+    /// `rust-anything diff` also treats `0` and `0.0` as equal; do the same here.
+    fn values_equal(expected: &Value, actual: &Value) -> bool {
+        match (expected, actual) {
+            (Value::Array(a), Value::Array(b)) => {
+                a.len() == b.len() && a.iter().zip(b).all(|(x, y)| values_equal(x, y))
+            }
+            (Value::Object(a), Value::Object(b)) => {
+                a.len() == b.len()
+                    && a.iter()
+                        .all(|(k, v)| b.get(k).is_some_and(|w| values_equal(v, w)))
+            }
+            (Value::Number(_), Value::Number(_)) => {
+                expected == actual
+                    || match (expected.as_f64(), actual.as_f64()) {
+                        (Some(a), Some(b)) => (a - b).abs() <= 1e-9 * b.abs().max(1.0),
+                        _ => false,
+                    }
+            }
+            _ => expected == actual,
+        }
     }
 }

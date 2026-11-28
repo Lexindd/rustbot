@@ -34,12 +34,16 @@ Boundary cases include:
 
 ## Original native module vs ported crate
 
-`rust/record-harness-tools/compare.js` runs every recorded sequence through both:
+Before the lift, `rust/record-harness-tools/compare.js` ran every recorded sequence through both:
 
 - original: `pxpbot/resources/app/pixelbot-core/pixelbot-core.node` (through the harness)
 - ported: `rust/pixelbot-core/pixelbot_core_rs.node`
 
 Result: **40/40 cases agree, 0 differ**.
+
+After the crate-level lift (ADR-023) the `.node` artifact and bindings are gone. The same
+`cases.jsonl` is replayed by the Rust test `port::tests::recorded_cases_match` inside
+`cargo test`; no case was edited.
 
 The compiled app under `dist/` does not import `pixelbot-core` at all; the module is standalone.
 

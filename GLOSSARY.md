@@ -19,3 +19,5 @@
 | skip-ahead | Checks whether a canvas pixel already has the target color. | `skip_ahead_check` |
 | canvas | Row-major 16-bit color buffer, 3000 pixels per row. | `canvas: &[u8]` |
 | queue index | Map from position key to queue position. | `queue_index` |
+| `runOps` / `run_ops` | Characterization replay of an operation sequence; not app API. | test-only `run_ops` in `port.rs` |
+| crate-level lift | Manual application of the lift checklist to a standalone library crate. | no rust-anything command; see ADR-023 |

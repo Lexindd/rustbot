@@ -32,6 +32,7 @@ See `DECISIONS.md`.
 - ADR-020 core recording strategy (accepted)
 - ADR-021 harness crate settings
 - ADR-022 `run_ops` leaves the public API at lift
+- ADR-023 crate-level lift is manual; front-door/wire skipped for the core
 
 ## Units
 
@@ -39,18 +40,23 @@ See `DECISIONS.md`.
 | --- | --- | --- |
 | `pxpbot/resources/app/pixelbot-core/index.ts` | claimed by build session 2026-11-28 | Main unit: public API and wrapper. |
 | `pxpbot/resources/app/pixelbot-core/index.js` | glue, not ported | Native-binding loader; deleted at lift. |
-| `rust/record-harness/index.js` | **ported and gated** 2026-11-28 | Characterization shim: `runOps` replays operation sequences against the original native core. |
+| `rust/record-harness/index.js` | **ported, gated, lifted** 2026-11-28 | Characterization shim: `runOps` replays operation sequences against the original native core. Its 40 cases now run as Rust tests. |
 | `pxpbot/resources/app/pixelbot-core/src/lib.rs` | reference | Original core, compile-fixed; behavior reference for `PixelQueueCore`. |
 
 ## Ported unit
 
-`rust/pixelbot-core` is the pure Rust port of the harness plus the core. It exposes
-`PixelQueueCore`, `CoreHandle`, `init_core`, `get_instance` and `run_ops`.
+`rust/pixelbot-core` is the pure Rust port of the harness plus the core. After the crate-level
+lift (ADR-023) it is an `rlib` with no napi bindings, no `cdylib` and no `.node` artifact.
+Its public API is `PixelQueueCore`, `CoreHandle`, `init_core` and `get_instance`;
+`run_ops` is `#[cfg(test)]` only.
 
-- `rust-anything diff`: 40/40 recorded cases match.
-- `rust-anything gate`: passed (fmt, clippy, tests, unsafe, lockfile, ported, size, literals,
-  error cases, panics, build, coverage 98%, api, behavior).
-- Direct comparison against the original native module: 40/40 cases agree.
+- `cargo test`: 6 tests pass, including `recorded_cases_match` (all 40 recorded cases).
+- `cargo clippy --all-targets -- -D warnings`: clean.
+- `rust-anything diff` (before the lift): 40/40 recorded cases match.
+- `rust-anything gate` (before the lift): passed all checks.
+- `rust-anything gate` (after the lift): all checks except `behavior` pass; `behavior` expects
+  a freshly built napi `.node`, which no longer exists by design. See `HANDOFF.md`.
+- Direct comparison against the original native module (before the lift): 40/40 cases agree.
 
 See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 
@@ -80,5 +86,6 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 
 ## Checkpoints
 
-- After the unit's gate passes.
-- After `app lift`.
+- After the unit's gate passes (reached 2026-11-28; user approved the lift).
+- After the crate-level lift (reached 2026-11-28; stop before main-process).
+- `app lift` is not applicable to this unit (ADR-023).
