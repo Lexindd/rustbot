@@ -341,10 +341,15 @@ module chain loads once in ~0.3 s. `--float-tolerance 1e-9` is used. Font tables
 from the compiled `Font.Font` as three compact `name||height||glyphs` strings and parsed in
 Rust, keeping the crate at 658 lines (2.5x the measured JS) instead of one line per glyph.
 Consequences:
-- Compiled `LineDrawer` never terminates on purely horizontal/vertical lines with a
-  promise-returning `placePixel` hook (verified in child processes); recorded cases use
-  diagonal and single-point lines only. The port returns an error for that branch rather than
-  hanging, matching the same intentional pattern as ADR-026 item 1.
+- Compiled `LineDrawer` never terminates on purely horizontal/vertical lines. Verified with
+  the **real, stub-free** compiled `LineDrawer` and a **real `Bot` instance**
+  (`new Bot({boardID: 6}, {})`), replacing only `placePixel` with a recorder; three hook return
+  shapes (`Promise.resolve`, plain value, thenable) and a timer-resolving promise all stalled
+  after the first `PLACE 0 0`. A traced copy of the real module showed `BEGIN->H 4 1` then
+  `PLACE 0 0` and no further generator step. This is a genuine original bug in isolation, not
+  an artifact of the shim's `Bot.js` stub. Recorded cases use diagonal and single-point lines
+  only; the port returns an error for that branch rather than hanging (same pattern as
+  ADR-026 item 1).
 - Pre-gate deviation hunt `record-harness-draw1-tools/deviation-hunt.js`: **15/15** agree after
   fixing empty-geometry results (`[]`, not an error) and tab/CR handling in text.
 - `diff` 15/15, `fuzz --seed 42` 9/9, `gate` passed all 13 checks with a single bounded run
