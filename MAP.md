@@ -33,6 +33,8 @@ See `DECISIONS.md`.
 - ADR-021 harness crate settings
 - ADR-022 `run_ops` leaves the public API at lift
 - ADR-023 crate-level lift is manual; front-door/wire skipped for the core
+- ADR-024 whole-app waves, legacy files and the `util/data` recording shim
+- ADR-025 `formatTime` locale is recorded (tr-TR) and parameterized in Rust
 
 ## Units
 
@@ -42,6 +44,7 @@ See `DECISIONS.md`.
 | `pxpbot/resources/app/pixelbot-core/index.js` | glue, not ported | Native-binding loader; deleted at lift. |
 | `rust/record-harness/index.js` | **ported, gated, lifted** 2026-11-28 | Characterization shim: `runOps` replays operation sequences against the original native core. Its 40 cases now run as Rust tests. |
 | `pxpbot/resources/app/pixelbot-core/src/lib.rs` | reference | Original core, compile-fixed; behavior reference for `PixelQueueCore`. |
+| `dist/util/data/{Data,Color,Errors,Statistics,Modes}.js` | **done 2026-11-28** | Wave (a). One crate `rust/util-data`, recorded through `rust/record-harness-data`; gate passed. |
 
 ## Ported unit
 
@@ -70,7 +73,25 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 
 ## Waves
 
-- wave 0: `index.ts` (the only portable unit)
+- wave 0: `index.ts` (done, lifted)
+- (a) `dist/util/data` — **done**: diff 54/54, fuzz 9/9 (seed 42), gate passed; ADR-024..026
+- (b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper
+- (c) `dist/util/canvas/Canvas.js`
+- (d) drawing + fonts
+- (e) `dist/bot/PixelQueue.js` (reuses `rust/pixelbot-core`)
+- (f) PPScript (evaluator design needs user approval before implementation)
+- (g) Connection, PacketHandler, InternalListeners, Bot (network test strategy needs user approval)
+- (h) Electron shell + preload (Tauri decision afterwards)
+
+## Legacy / unreachable files — out of scope
+
+Not imported from `dist/electron/electron.js` (see `dist-assessment.md:49-64`); reference only,
+never ported: `util/Canvas.js`, `util/drawing/TextWriter.js`, `browser/ServerClient.js`,
+`browser/menu/MenuData.js`, `electron/html.js`, `util/Constant.js`,
+`util/drawing/ImageFilter.js`, `util/packets/PacketResponses.js`,
+`util/packets/PacketSends.js`, all `.yedek-*` files. The separate Puppeteer login tool
+(`auth/Login.js`) and the PPScript CLI entry (`PPScript.js`) are separate graphs, not part of
+the Electron entry path; their active modules are handled in their own waves.
 
 ## Open questions
 

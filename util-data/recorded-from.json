@@ -1,0 +1,49 @@
+{
+  "unit": "index.js",
+  "files": 1,
+  "fingerprint": "cd0bb9cadadc9dd7",
+  "cases": 54,
+  "cases_hash": "e13b54fb8c415cfa",
+  "coverage": {
+    "lines": 2178,
+    "reached": 2069,
+    "files": [
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Color.js",
+        "lines": 77,
+        "reached": 77,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Data.js",
+        "lines": 33,
+        "reached": 33,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Errors.js",
+        "lines": 110,
+        "reached": 110,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Modes.js",
+        "lines": 1606,
+        "reached": 1502,
+        "missed": "3-9, 12-36, 41-43, 400, 440, 471, 476-478, 529, 538-540, 584-586, 675-677, 680, 739, 754, 756, 771, 779, 810, 885, 894-896, 945-946, 1089, 1339, 1385, 1393-1395, 1406-1409, 1495-1497, 1514, 1559-1560, 1565-1588"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Statistics.js",
+        "lines": 126,
+        "reached": 126,
+        "missed": ""
+      },
+      {
+        "file": "index.js",
+        "lines": 226,
+        "reached": 221,
+        "missed": "93-95, 99-100"
+      }
+    ]
+  }
+}

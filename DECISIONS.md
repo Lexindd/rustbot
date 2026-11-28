@@ -205,3 +205,53 @@ old napi contract: its `behavior` check fails because no freshly built `.node` e
 though its other 12 checks pass. That is expected for a lifted library and is recorded in
 `HANDOFF.md`; it is not a behavior mismatch. The Electron main-process milestone starts with
 its own front-door decision after user approval.
+
+## ADR-024: Whole-app waves, legacy scope and the `util/data` shim
+
+Status: accepted (2026-11-28)
+Context: `dist-assessment.md` maps 49 compiled files. Several are unreachable from the Electron
+entry or are superseded copies. The five `dist/util/data` files export objects/classes, not
+plain functions, so `rust-anything bridge` refuses them and `record` cannot call them directly.
+Decision: Follow the user's wave order (a)..(h), one crate and one gate per wave. Exclude the
+legacy/unreachable files listed in `MAP.md` from scope; they stay as reference. For wave (a),
+use one crate `rust/util-data` for all five data files, bridged from
+`rust/record-harness-data/index.js`, with `--end-state scaffold`, napi 2 and no `build.rs`
+(ADR-021). That shim exposes one `runOps(ops)` that dispatches to the compiled modules, resets
+stateful ModeConfigs before each op, builds the `{width,height,pixels}` shape used by
+`PixelQueue.js:936`, and captures `setInterval`/stdout for `startStatPrinter`.
+Consequences: `record --pin-clock` is mandatory because `Modes.RANDOM`, shuffle configs, DOODLE,
+HUMAN and HAMILTONIAN_SNAKE use `Math.random`. `Modes.of` is characterized through
+`Modes.toSort`; `record-harness-data/verify-of.js` proves the hook coordinate sequence is the
+same before those cases are recorded (run result: 6/6 sequences identical).
+
+## ADR-025: `formatTime` locale is recorded as tr-TR, not hardcoded
+
+Status: accepted (2026-11-28)
+Context: `Statistics.js:74-77` calls `s.toLocaleString()` inside `formatTime`; V8/ICU on this
+machine resolves to `tr-TR`, so `(1234567).toLocaleString()` is `"1.234.567"`. The only caller
+is `StatType.TIME` in `startStatPrinter`, whose line goes to stdout/console — display only, no
+protocol or storage format depends on it.
+Decision: Record the cases with the machine default locale and write the resolved locale in the
+case op arguments and this ADR. The Rust `format_time(ms, locale)` takes `locale` as a parameter
+with default `"tr-TR"`, deriving the group and decimal separators from it; it does not embed a
+fixed formatted string.
+Consequences: A machine with a different ICU locale would need its cases re-recorded; the
+locale is part of the recorded contract, not an implementation detail.
+
+## ADR-026: Recorded deviations in the `util/data` port
+
+Status: accepted (2026-11-28)
+Context: The faithful translation of 1,606 compiled `Modes.js` lines needed four guards where
+the source can hang, keep unreachable state, or lose JSON property order. The recorded cases
+do not exercise these branches; gate passes with 54/54 and fuzz 9/9.
+Decision: Keep these deviations, documented in `util-data/src/port/modes.rs`:
+1. `HAMILTONIAN_SNAKE` on a non-positive dimension returns `Err("empty grid")` instead of
+   hanging forever in JS's cycle-closing loop.
+2. `FIBONACCI.center(x, y)` is a static function property that the `base(name, pixels)` dispatch
+   cannot reach; only the default center is available in this crate.
+3. If both `degrees` and `radians` are supplied in one `opts`, Rust applies degrees then radians;
+   JS would apply them in JSON insertion order. No recorded case supplies both.
+4. `SORT_BY_COLOR` defaults a missing outer `pixels[x][y]` row to `0.0`; JS's `?? 0` guards only
+   the value. Not exercised by recorded cases.
+Consequences: These are not silent fixes — they are listed here so a later unit that depends on
+them can record cases and close the gap before using the port.

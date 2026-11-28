@@ -21,3 +21,8 @@
 | queue index | Map from position key to queue position. | `queue_index` |
 | `runOps` / `run_ops` | Characterization replay of an operation sequence; not app API. | test-only `run_ops` in `port.rs` |
 | crate-level lift | Manual application of the lift checklist to a standalone library crate. | no rust-anything command; see ADR-023 |
+| pixels (mode input) | `{width, height, pixels[x][y]}` grid built by `PixelQueue.sortQueue`. | `Pixels` in `util-data/port.rs` |
+| base mode | Coordinate traversal (ROWS, HILBERT, RANDOM, ...). | `modes::base` |
+| config modifier | Post-processing of a coordinate list (REVERSE, OFFSET, ROTATE, ...). | `modes::config`, `ConfigOpts` |
+| stat resolver | Formats one `StatType` into a status-line part. | `stat_line` |
+| `toLocaleString` | Locale-aware grouping used by `formatTime`; recorded as tr-TR. | `format_time(ms, locale)`, ADR-025 |
