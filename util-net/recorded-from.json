@@ -1,0 +1,85 @@
+{
+  "unit": "index.js",
+  "files": 1,
+  "fingerprint": "f48433faed4e93fc",
+  "cases": 22,
+  "cases_hash": "ab12dfc75ae92230",
+  "coverage": {
+    "lines": 2097,
+    "reached": 1637,
+    "files": [
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/Bounds.js",
+        "lines": 12,
+        "reached": 10,
+        "missed": "5-6"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/FlagUtil.js",
+        "lines": 38,
+        "reached": 38,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/Helper.js",
+        "lines": 17,
+        "reached": 17,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/NetUtil.js",
+        "lines": 474,
+        "reached": 441,
+        "missed": "15, 32-33, 264-266, 309-311, 337, 365-367, 394-395, 397-399, 409-423"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/Protector.js",
+        "lines": 210,
+        "reached": 196,
+        "missed": "56-61, 64, 83, 86, 129-130, 134-136"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/UIDManager.js",
+        "lines": 116,
+        "reached": 111,
+        "missed": "15, 32-33, 39-40"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/canvas/Canvas.js",
+        "lines": 738,
+        "reached": 336,
+        "missed": "12-18, 21-45, 66-81, 115-155, 157-171, 177-182, 185-195, 199-224, 234-242, 245-252, 255-266, 269-277, 280-282, 285-315, 326-339, 342-343, 346-382, 385-406, 409-415, 418-422, 425-427, 430-440, 446, 461, 464-476, 484-526, 529-530, 536-537, 543, 552-554, 557-570, 576, 579"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Color.js",
+        "lines": 77,
+        "reached": 77,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Data.js",
+        "lines": 33,
+        "reached": 33,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/packets/PacketResponses.js",
+        "lines": 33,
+        "reached": 33,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/packets/Packets.js",
+        "lines": 169,
+        "reached": 167,
+        "missed": "163-164"
+      },
+      {
+        "file": "index.js",
+        "lines": 180,
+        "reached": 178,
+        "missed": "162-163"
+      }
+    ]
+  }
+}

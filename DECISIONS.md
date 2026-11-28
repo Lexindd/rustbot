@@ -271,3 +271,32 @@ Decision:
 Consequences: The first 54 case lines are byte-identical to the previous recording; only three
 lines were appended. Re-recorded: 57 cases, `diff` 57/57, `fuzz --seed 42` 9/9, `gate` passed
 (13/13, coverage 95%). `show-deviations.js` now shows original == port for items 2-4.
+
+## ADR-028: Wave (b) — packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper
+
+Status: accepted (2026-11-28)
+Context: The compiled JS exports classes and enum objects, not plain functions, so recording goes
+through `rust/record-harness-net`. NetUtil and UIDManager expose promises, so the shim's `runOps`
+is async and the crate uses napi 2 with the `async` feature (no `build.rs`). `Protector` reads
+`Canvas.isValidColor`; Canvas itself stays in wave (c), so only that static predicate is
+reproduced here (integer 0..=63 or 65535, verified against the compiled module).
+Decision: One crate `rust/util-net` ports all seven areas as one unit. `PacketSends.js` has no
+exports and stays in the legacy list. HTTP is stubbed in the shim: cases carry the canned
+`{ok, json, text}` response, and the port reproduces URL construction, caching, not-ok logging
+and result shapes. Real network I/O belongs to the network wave. Timers in `getUsername` are
+stubbed to resolve immediately. `--pin-clock` is mandatory (caches and repair cooldown use
+`Date.now()`).
+Consequences:
+- `getUniquePlayerId` throws `Invalid UUID` in the original: `uuid@14` rejects the custom
+  namespace `"pixelplacejs-new"`. Per ADR-006 the port returns `Err("Invalid UUID")`.
+- The shim returns some state by live reference (`emits`, `logs`, `protectedPixels`, `stats`,
+  `queue`) but snapshots others (`map`, `lastRepairKeys` via spread/`Object.keys`); the port
+  reproduces that distinction at serialization time. `protUnprotectAll` replaces the object, so
+  earlier results keep the pre-clear reference.
+- A pre-gate deviation hunt (`record-harness-net-tools/deviation-hunt.js`) found and closed 8
+  differences: JS numeric coercion in `isInBounds`, loose `canvasId == 0` for strings, omitted
+  `undefined` result in `getAuctionData`, explicit-null vs undefined in `FlagUtil` ref chains,
+  `uidRegister` keeping a string uid while `getUsername` parses it, and empty outer `x` keys in
+  `protectedPixels`. Final hunt: **25/25 probes agree**.
+- `diff` 22/22, `fuzz --seed 42` 9/9, `gate` passed all checks (coverage 78%; the denominator
+  includes compiled Canvas.js lines loaded as a dependency but not executed here).

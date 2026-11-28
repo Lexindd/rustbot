@@ -26,3 +26,7 @@
 | config modifier | Post-processing of a coordinate list (REVERSE, OFFSET, ROTATE, ...). | `modes::config`, `ConfigOpts` |
 | stat resolver | Formats one `StatType` into a status-line part. | `stat_line` |
 | `toLocaleString` | Locale-aware grouping used by `formatTime`; recorded as tr-TR. | `format_time(ms, locale)`, ADR-025 |
+| uidMap | Ordered uid → username map in UIDManager. | `Ctx.uid_map` |
+| paintingCache / userCache | NetUtil caches with a 300000 ms expiry. | `Ctx.painting_cache`, `Ctx.user_cache` |
+| `_lastRepairAt` | Protector repair cooldown by `"x,y"` key. | `ProtectorState.last_repair` |
+| live-reference result | Shim arrays/objects returned by reference, so earlier results see final state. | ADR-028 |
