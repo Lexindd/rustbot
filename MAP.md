@@ -31,6 +31,7 @@ See `DECISIONS.md`.
 - ADR-019 minimal fixes to the original
 - ADR-020 core recording strategy (accepted)
 - ADR-021 harness crate settings
+- ADR-022 `run_ops` leaves the public API at lift
 
 ## Units
 
@@ -46,9 +47,20 @@ See `DECISIONS.md`.
 `rust/pixelbot-core` is the pure Rust port of the harness plus the core. It exposes
 `PixelQueueCore`, `CoreHandle`, `init_core`, `get_instance` and `run_ops`.
 
-- `rust-anything diff`: 20/20 recorded cases match.
+- `rust-anything diff`: 40/40 recorded cases match.
 - `rust-anything gate`: passed (fmt, clippy, tests, unsafe, lockfile, ported, size, literals,
-  error cases, panics, build, coverage 94%, api, behavior).
+  error cases, panics, build, coverage 98%, api, behavior).
+- Direct comparison against the original native module: 40/40 cases agree.
+
+See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
+
+## Findings
+
+- The compiled app under `dist/` does not import `pixelbot-core`; the module is standalone.
+- The Electron app has no TypeScript source and no source maps: only compiled `dist/` JS.
+  The main-process port must be read from that output.
+- `rust/record-harness-tools/compare.js` compares the original `.node` with the ported crate on
+  every recorded sequence.
 
 ## Waves
 

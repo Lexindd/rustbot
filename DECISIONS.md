@@ -165,7 +165,7 @@ methods, which the TS unit does not export. The 200 generated cases all throw
 Decision: Add `rust/record-harness`, a characterization shim whose `runOps(ops)` replays an
 operation sequence against a fresh native module process and returns the per-op results. Record
 against it, then port `run_ops` plus the full core into `rust/pixelbot-core`.
-Consequences: `diff` covers the full core behavior (20 cases); the shim is a test tool, not app
+Consequences: `diff` covers the full core behavior (40 cases); the shim is a test tool, not app
 code.
 
 ## ADR-021: Harness crate settings
@@ -176,3 +176,13 @@ and is not present. The original core uses napi 2 with no `build.rs`.
 Decision: Use napi 2 (`napi8`), edition 2021, and no `build.rs`/`napi-build`, matching the
 original crate.
 Consequences: `rust-anything build` produces a loadable `.node` without extra tooling.
+
+## ADR-022: `run_ops` leaves the public API at lift
+
+Status: accepted (2026-11-28)
+Context: `run_ops` exists only to replay characterization sequences against the core; it is the
+unit that `rust-anything record` can see, not part of the original app API.
+Decision: After `app lift`, the public API is `PixelQueueCore`, `CoreHandle`, `init_core` and
+`get_instance`. `run_ops` and its `runOps` binding are removed (or kept strictly as a
+test-only module, not exported by the crate front door).
+Consequences: The front-door/wire stage must expose the real core API, not the harness.

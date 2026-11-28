@@ -199,6 +199,169 @@ cases.push({ fn: 'runOps', args: [null] });
 add([op('init', [90, 90, 1000]), op('getInstance')]);
 add([op('init', [90, 90, 1000]), op('dedupLookup', [123])]);
 
+// 18. Singleton init order: only the first init takes effect.
+add([
+  op('init', [90, 90, 1000]),
+  op('getTargetPps'),
+  op('init', [10, 10, 100]),
+  op('getTargetPps'),
+  op('getMaxPps'),
+  op('getMinPps'),
+  op('recordSend', [1000]),
+  op('getPacePps'),
+]);
+
+// 19. noInit after init is ignored (the first directive wins).
+add([op('init', [90, 90, 1000]), op('noInit'), op('getInstance'), op('getTargetPps')]);
+
+// 20. init after noInit is ignored.
+add([op('noInit'), op('init', [10, 10, 100]), op('getInstance')]);
+
+// 21. Clearing an empty window and re-clearing.
+add([
+  op('init', [90, 90, 1000]),
+  op('clearSendTimestamps'),
+  op('getPacePps'),
+  op('recordSend', [1000]),
+  op('getPacePps'),
+  op('clearSendTimestamps'),
+  op('getPacePps'),
+  op('burstGuardDelay', [1000, 90]),
+  op('getBurstGuardHits'),
+]);
+
+// 22. Pace window drops sends older than 1000 ms.
+add([
+  op('init', [90, 90, 1000]),
+  op('recordSend', [1000]),
+  op('recordSend', [2500]),
+  op('getPacePps'),
+  op('recordSend', [3600]),
+  op('getPacePps'),
+  op('recordSend', [5000]),
+  op('getPacePps'),
+  op('getNextGap'),
+  op('getPaceOverhead'),
+]);
+
+// 23. Pace window boundary: exactly 1000 ms stays, 1001 ms is dropped.
+add([
+  op('init', [90, 90, 1000]),
+  op('recordSend', [0]),
+  op('recordSend', [1000]),
+  op('getPacePps'),
+  op('recordSend', [2001]),
+  op('getPacePps'),
+]);
+
+// 24. Zero burst window.
+add([
+  op('init', [90, 90, 0]),
+  op('recordSend', [1000]),
+  op('recordSend', [1000]),
+  op('recordSend', [1001]),
+  op('burstGuardDelay', [1001, 90]),
+  op('getBurstGuardHits'),
+  op('getPacePps'),
+]);
+
+// 25. Burst guard exact boundary and repeated hits.
+const exact = [op('init', [90, 90, 1000])];
+for (let i = 0; i < 90; i += 1) exact.push(op('recordSend', [1000 + i * 10]));
+exact.push(op('burstGuardDelay', [1890, 90]));
+exact.push(op('burstGuardDelay', [1890, 90]));
+exact.push(op('getBurstGuardHits'));
+exact.push(op('getPacePps'));
+add(exact);
+
+// 26. bot rate clamps at 10 and 100, including u32 wrap.
+add([
+  op('init', [90, 90, 1000]),
+  op('setBotRate', [0]),
+  op('getBotRate'),
+  op('setBotRate', [9]),
+  op('getBotRate'),
+  op('setBotRate', [10]),
+  op('getBotRate'),
+  op('setBotRate', [100]),
+  op('getBotRate'),
+  op('setBotRate', [101]),
+  op('getBotRate'),
+  op('setBotRate', [4294967295]),
+  op('getBotRate'),
+  op('setBotRate', [-1]),
+  op('getBotRate'),
+  op('setBotRate', [4294967296]),
+  op('getBotRate'),
+]);
+
+// 27. min pps clamps at 1, including u32 wrap.
+add([
+  op('init', [90, 90, 1000]),
+  op('setMinPps', [0]),
+  op('getMinPps'),
+  op('setMinPps', [1]),
+  op('getMinPps'),
+  op('setMinPps', [4294967295]),
+  op('getMinPps'),
+  op('setMinPps', [-1]),
+  op('getMinPps'),
+]);
+
+// 28. Position keys at u32 boundaries and with negative numbers.
+add([
+  op('init', [90, 90, 1000]),
+  op('posKey', [0, 4294967295]),
+  op('posKey', [4294967295, 0]),
+  op('posKey', [2147483648, 2147483648]),
+  op('posKey', [-1, 0]),
+  op('posKey', [4294967296, 1]),
+  op('posKey', [1.9, 2.9]),
+]);
+
+// 29. Dedup keys at the u64 boundary and negative BigInt magnitude.
+add([
+  op('init', [90, 90, 1000]),
+  op('dedupInsert', ['18446744073709551615', 1]),
+  op('dedupLookup', ['18446744073709551615']),
+  op('dedupInsert', ['18446744073709551614', 2]),
+  op('dedupInsert', ['9223372036854775808', 3]),
+  op('dedupLookup', ['9223372036854775808']),
+  op('dedupInsert', ['-1', 9]),
+  op('dedupLookup', ['-1']),
+  op('dedupLookup', ['1']),
+  op('queueIndexLen'),
+]);
+
+// 30. Dedup position u32 wrap.
+add([
+  op('init', [90, 90, 1000]),
+  op('dedupInsert', ['42', -1]),
+  op('dedupLookup', ['42']),
+  op('dedupInsert', ['43', 4294967296]),
+  op('dedupLookup', ['43']),
+]);
+
+// 31. Timestamps beyond i64::MAX clamp in the NAPI conversion.
+add([
+  op('init', [90, 90, 1000]),
+  op('recordSend', [9223372036854775808]),
+  op('recordSend', [9223372036854777856]),
+  op('getPacePps'),
+  op('burstGuardDelay', [9223372036854777856, 90]),
+  op('getBurstGuardHits'),
+]);
+
+// 32. Empty and singleton-only sequences.
+add([op('init', [90, 90, 1000])]);
+add([op('init', [0, 0, 0]), op('getTargetPps'), op('getMaxPps'), op('getMinPps')]);
+
+// 33. Input shapes that reach the harness error paths (both sides must error).
+add([op('init', [90, 90, 1000]), null]);
+add([op('init', [90, 90, 1000]), { args: [] }]);
+add([op('init', [90, 90, 1000]), op('bogus')]);
+add([op('init', [90, 90, 1000]), op('dedupLookup', [true])]);
+
 const out = path.join(__dirname, '..', 'record-harness', 'inputs.jsonl');
 fs.writeFileSync(out, cases.map((c) => JSON.stringify(c)).join('\n') + '\n');
 console.log('wrote', cases.length, 'cases to', out);

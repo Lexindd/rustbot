@@ -295,12 +295,7 @@ fn apply(core: &mut Option<PixelQueueCore>, op: &Value) -> Result<Value, String>
             .into(),
         "recordSend" => c.record_send(i64_of(v(0)) as u64).into(),
         "skipAheadCheck" => c
-            .skip_ahead_check(
-                u32_of(v(0)),
-                u32_of(v(1)),
-                u32_of(v(2)) as u8,
-                &canvas(v(3)),
-            )
+            .skip_ahead_check(u32_of(v(0)), u32_of(v(1)), u8_of(v(2))?, &canvas(v(3)))
             .into(),
         "queueIndexLen" => (c.queue_index.len() as u32).into(),
         "clearQueueIndex" => {
@@ -332,28 +327,56 @@ fn apply(core: &mut Option<PixelQueueCore>, op: &Value) -> Result<Value, String>
 }
 
 fn u32_of(value: Option<&Value>) -> u32 {
-    value.and_then(Value::as_u64).unwrap_or(0) as u32
+    value
+        .map(|v| {
+            if let Some(i) = v.as_i64() {
+                i as u32
+            } else if let Some(u) = v.as_u64() {
+                u as u32
+            } else if let Some(f) = v.as_f64() {
+                f as i64 as u32
+            } else {
+                0
+            }
+        })
+        .unwrap_or(0)
+}
+
+fn u8_of(value: Option<&Value>) -> Result<u8, String> {
+    match u32_of(value) {
+        0..=255 => Ok(u32_of(value) as u8),
+        _ => Err("Failed to convert u32 to u8".to_string()),
+    }
 }
 
 fn i64_of(value: Option<&Value>) -> i64 {
     value
-        .and_then(|v| {
-            v.as_i64()
-                .or_else(|| v.as_u64().map(|u| u as i64))
-                .or_else(|| v.as_f64().map(|f| f as i64))
+        .map(|v| {
+            if let Some(i) = v.as_i64() {
+                i
+            } else if let Some(u) = v.as_u64() {
+                u.min(i64::MAX as u64) as i64
+            } else if let Some(f) = v.as_f64() {
+                f as i64
+            } else {
+                0
+            }
         })
         .unwrap_or(0)
 }
 
 fn key(value: Option<&Value>) -> Result<u64, String> {
-    match value {
-        Some(Value::String(s)) => s.parse().map_err(|_| "invalid position key".to_string()),
-        Some(v) => v
-            .as_u64()
-            .or_else(|| v.as_f64().map(|f| f.trunc() as u64))
-            .ok_or_else(|| "invalid position key".to_string()),
-        None => Err("invalid position key".to_string()),
+    let value = value.ok_or_else(|| "invalid position key".to_string())?;
+    if let Some(s) = value.as_str() {
+        let digits = s.strip_prefix('-').unwrap_or(s);
+        return digits
+            .parse::<u64>()
+            .map_err(|_| "invalid position key".to_string());
     }
+    value
+        .as_f64()
+        .map(|f| f.trunc().abs() as u64)
+        .ok_or_else(|| "invalid position key".to_string())
 }
 
 fn canvas(value: Option<&Value>) -> Vec<u8> {
