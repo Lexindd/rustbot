@@ -30,3 +30,6 @@
 | paintingCache / userCache | NetUtil caches with a 300000 ms expiry. | `Ctx.painting_cache`, `Ctx.user_cache` |
 | `_lastRepairAt` | Protector repair cooldown by `"x,y"` key. | `ProtectorState.last_repair` |
 | live-reference result | Shim arrays/objects returned by reference, so earlier results see final state. | ADR-028 |
+| mapdata.bin | RLE/varint region grid (2500×2088) for world-war canvases. | `decode_varint`, `decode_region` |
+| disttoocean.zbin | zlib-compressed u16 distance grid; compared after inflate. | `inflate_ocean` (flate2), ADR-029 |
+| ndarray replacement | Flat u16 buffer indexed `x * height + y`. | `Canvas.data` in `util-canvas` |

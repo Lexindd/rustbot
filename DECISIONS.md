@@ -300,3 +300,28 @@ Consequences:
   `protectedPixels`. Final hunt: **25/25 probes agree**.
 - `diff` 22/22, `fuzz --seed 42` 9/9, `gate` passed all checks (coverage 78%; the denominator
   includes compiled Canvas.js lines loaded as a dependency but not executed here).
+
+## ADR-029: Wave (c) — Canvas with flate2, flat ndarray replacement and decompressed comparison
+
+Status: accepted (2026-11-28)
+Context: `Canvas.js` (674 compiled lines, `caution`) depends on `pako`, `ndarray`, `jimp` and
+`ts-delegate`. The real files are `mapdata.bin` (180.294 B RLE/varint regions) and
+`disttoocean.zbin` (840.064 B, zlib header `78 9c`). No crate table entry exists for these deps.
+Decision: One crate `rust/util-canvas`, recorded through `rust/record-harness-canvas`. Library
+choices: `flate2` (pure-Rust rust_backend) replaces `pako.inflate`; a flat `Vec<u16>` with
+`x * height + y` replaces `ndarray` (verified against real `loadFromCanvasData` input order);
+Jimp PNG bytes are replaced by raw RGBA buffers, with `rgbaToInt`/`intToRGBA` ported exactly.
+Cases compare the **decompressed** ocean width/height, sampled u16 values and an FNV checksum,
+never the compressed bytes. Real region data enters through `--inputs` both as 8 KB / 32 KB
+slices of `mapdata.bin` supplied to the shim's stubbed `fs.readFileSync` and as a full-file
+decode summary (checksum over 2500×2088 cells). The shim stubs network image loading so no
+live server is needed.
+Consequences:
+- `diff` 16/16 (the first 14 lines are byte-identical; 2 error cases were appended for ADR-006),
+  `fuzz --seed 42` 9/9, `gate` passed all checks (coverage 74%).
+- Pre-gate deviation hunt `record-harness-canvas-tools/deviation-hunt.js`: **17/17** agree after
+  fixing image scaling (`scale.amount`, `scale.width`), `getItemData`'s TypeError when no
+  painting data is loaded, and normalizing the bridge's `undefined` marker in the comparison.
+- Jimp image scaling uses nearest-neighbour resize in the port; recorded cases use uniform
+  pixels, so interpolation differences are not observable. Real PNG byte parity is out of
+  scope; wave (d) will handle image drawing semantics.

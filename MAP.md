@@ -38,6 +38,7 @@ See `DECISIONS.md`.
 - ADR-026 recorded deviations in `util/data`
 - ADR-027 three deviations closed with recorded cases; 0x0 Hamiltonian stays intentional
 - ADR-028 wave (b) shim, live-reference rule and deviation hunt
+- ADR-029 wave (c) Canvas: flate2, flat ndarray, decompressed comparison
 
 ## Units
 
@@ -49,6 +50,7 @@ See `DECISIONS.md`.
 | `pxpbot/resources/app/pixelbot-core/src/lib.rs` | reference | Original core, compile-fixed; behavior reference for `PixelQueueCore`. |
 | `dist/util/data/{Data,Color,Errors,Statistics,Modes}.js` | **done 2026-11-28** | Wave (a). One crate `rust/util-data`, recorded through `rust/record-harness-data`; gate passed. |
 | `dist/util/packets/*`, `NetUtil.js`, `UIDManager.js`, `Protector.js`, `Bounds.js`, `FlagUtil.js`, `Helper.js` | **done 2026-11-28** | Wave (b). One crate `rust/util-net`, recorded through `rust/record-harness-net`; gate passed. |
+| `dist/util/canvas/Canvas.js` (+ `mapdata.bin`, `disttoocean.zbin`) | **done 2026-11-28** | Wave (c). Crate `rust/util-canvas`; flate2 replaces pako, flat `Vec<u16>` replaces ndarray; gate passed. |
 
 ## Ported unit
 
@@ -80,7 +82,7 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 - wave 0: `index.ts` (done, lifted)
 - (a) `dist/util/data` — **done**: 57 cases (3 appended for ADR-027), diff 57/57, fuzz 9/9 (seed 42), gate passed; ADR-024..027
 - (b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper — **done**: 22 cases, diff 22/22, fuzz 9/9, deviation hunt 25/25, gate passed; ADR-028
-- (c) `dist/util/canvas/Canvas.js`
+- (c) `dist/util/canvas/Canvas.js` — **done**: 16 cases, diff 16/16, fuzz 9/9, deviation hunt 17/17, gate passed; ADR-029
 - (d) drawing + fonts
 - (e) `dist/bot/PixelQueue.js` (reuses `rust/pixelbot-core`)
 - (f) PPScript (evaluator design needs user approval before implementation)
