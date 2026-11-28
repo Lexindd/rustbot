@@ -39,6 +39,7 @@ See `DECISIONS.md`.
 - ADR-027 three deviations closed with recorded cases; 0x0 Hamiltonian stays intentional
 - ADR-028 wave (b) shim, live-reference rule and deviation hunt
 - ADR-029 wave (c) Canvas: flate2, flat ndarray, decompressed comparison
+- ADR-030 scope exclusions and wave (d) part 1 (geometry/line/font/text)
 
 ## Units
 
@@ -51,6 +52,7 @@ See `DECISIONS.md`.
 | `dist/util/data/{Data,Color,Errors,Statistics,Modes}.js` | **done 2026-11-28** | Wave (a). One crate `rust/util-data`, recorded through `rust/record-harness-data`; gate passed. |
 | `dist/util/packets/*`, `NetUtil.js`, `UIDManager.js`, `Protector.js`, `Bounds.js`, `FlagUtil.js`, `Helper.js` | **done 2026-11-28** | Wave (b). One crate `rust/util-net`, recorded through `rust/record-harness-net`; gate passed. |
 | `dist/util/canvas/Canvas.js` (+ `mapdata.bin`, `disttoocean.zbin`) | **done 2026-11-28** | Wave (c). Crate `rust/util-canvas`; flate2 replaces pako, flat `Vec<u16>` replaces ndarray; gate passed. |
+| `dist/util/drawing/{GeometryDrawer,LineDrawer,fonts/Font,fonts/TextWriter}.js` | **done 2026-11-28** | Wave (d) part 1. Crate `rust/draw-basic`; gate passed. |
 
 ## Ported unit
 
@@ -83,9 +85,10 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 - (a) `dist/util/data` — **done**: 57 cases (3 appended for ADR-027), diff 57/57, fuzz 9/9 (seed 42), gate passed; ADR-024..027
 - (b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper — **done**: 22 cases, diff 22/22, fuzz 9/9, deviation hunt 25/25, gate passed; ADR-028
 - (c) `dist/util/canvas/Canvas.js` — **done**: 16 cases, diff 16/16, fuzz 9/9, deviation hunt 17/17, gate passed; ADR-029
-- (d) drawing + fonts
+- (d) drawing + fonts — part 1 **done**: geometry/line/font/text, 15 cases, diff 15/15, fuzz 9/9, deviation hunt 15/15, gate passed; ADR-030. Parts 2 (filter/dither) and 3 (image/GIF) pending.
 - (e) `dist/bot/PixelQueue.js` (reuses `rust/pixelbot-core`)
-- (f) PPScript (evaluator design needs user approval before implementation)
+- (f) PPScript — **out of scope by user decision 2026-11-28**: `ppscript/*` and the `PPScript.js`
+  CLI are not ported; no evaluator design/implementation.
 - (g) Connection, PacketHandler, InternalListeners, Bot (network test strategy needs user approval)
 - (h) Electron shell + preload (Tauri decision afterwards)
 
@@ -95,9 +98,9 @@ Not imported from `dist/electron/electron.js` (see `dist-assessment.md:49-64`); 
 never ported: `util/Canvas.js`, `util/drawing/TextWriter.js`, `browser/ServerClient.js`,
 `browser/menu/MenuData.js`, `electron/html.js`, `util/Constant.js`,
 `util/drawing/ImageFilter.js`, `util/packets/PacketResponses.js`,
-`util/packets/PacketSends.js`, all `.yedek-*` files. The separate Puppeteer login tool
-(`auth/Login.js`) and the PPScript CLI entry (`PPScript.js`) are separate graphs, not part of
-the Electron entry path; their active modules are handled in their own waves.
+`util/packets/PacketSends.js`, all `.yedek-*` files. `auth/Login.js` (separate Puppeteer login
+tool) and the PPScript graph (`ppscript/*`, `PPScript.js`, `bot/Auth.js` via the CLI barrel) are
+**out of scope by user decision 2026-11-28** — reference only, never ported.
 
 ## Open questions
 

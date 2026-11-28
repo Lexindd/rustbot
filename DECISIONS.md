@@ -325,3 +325,27 @@ Consequences:
 - Jimp image scaling uses nearest-neighbour resize in the port; recorded cases use uniform
   pixels, so interpolation differences are not observable. Real PNG byte parity is out of
   scope; wave (d) will handle image drawing semantics.
+
+## ADR-030: Scope exclusions and wave (d) part 1 — geometry, line, font, text
+
+Status: accepted (2026-11-28)
+Context: The user excluded `ppscript/*`, `PPScript.js` and `auth/Login.js` from the port; that is
+recorded in `MAP.md` (no evaluator work). Wave (d) is split into geometry/line/text/font first,
+then filter/dither, then image/GIF. The compiled drawing modules import `Bot.js` only for tsc
+`__metadata` decorators, but that dependency chain took ~4 s to load per case and made the
+first gate run exceed 50 minutes.
+Decision: One crate `rust/draw-basic` for part 1, recorded through `rust/record-harness-draw1`.
+The shim compiles the four original drawing files after replacing only their `Bot.js` require
+with a lightweight stub (`load-compiled.js`), so the drawing logic is unchanged while the
+module chain loads once in ~0.3 s. `--float-tolerance 1e-9` is used. Font tables are generated
+from the compiled `Font.Font` as three compact `name||height||glyphs` strings and parsed in
+Rust, keeping the crate at 658 lines (2.5x the measured JS) instead of one line per glyph.
+Consequences:
+- Compiled `LineDrawer` never terminates on purely horizontal/vertical lines with a
+  promise-returning `placePixel` hook (verified in child processes); recorded cases use
+  diagonal and single-point lines only. The port returns an error for that branch rather than
+  hanging, matching the same intentional pattern as ADR-026 item 1.
+- Pre-gate deviation hunt `record-harness-draw1-tools/deviation-hunt.js`: **15/15** agree after
+  fixing empty-geometry results (`[]`, not an error) and tab/CR handling in text.
+- `diff` 15/15, `fuzz --seed 42` 9/9, `gate` passed all 13 checks with a single bounded run
+  (<10 min). Next sub-part: filter/dither; then image/GIF.
