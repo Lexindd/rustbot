@@ -1,12 +1,12 @@
 {
   "unit": "index.js",
   "files": 1,
-  "fingerprint": "3eaf42f19e8be421",
-  "cases": 10,
-  "cases_hash": "94d8632b4ba8b721",
+  "fingerprint": "cd608db4e44b05bd",
+  "cases": 15,
+  "cases_hash": "fce25e5f58a884fc",
   "coverage": {
-    "lines": 3109,
-    "reached": 1331,
+    "lines": 3117,
+    "reached": 1339,
     "files": [
       {
         "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/NetUtil.js",
@@ -40,9 +40,9 @@
       },
       {
         "file": "index.js",
-        "lines": 166,
-        "reached": 163,
-        "missed": "57-58, 144"
+        "lines": 174,
+        "reached": 171,
+        "missed": "58-59, 152"
       },
       {
         "file": "load-compiled.js",

@@ -89,7 +89,7 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 - (a) `dist/util/data` — **done**: 57 cases (3 appended for ADR-027), diff 57/57, fuzz 9/9 (seed 42), gate passed; ADR-024..027
 - (b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper — **done**: 22 cases, diff 22/22, fuzz 9/9, deviation hunt 25/25, gate passed; ADR-028
 - (c) `dist/util/canvas/Canvas.js` — **done**: 16 cases, diff 16/16, fuzz 9/9, deviation hunt 17/17, gate passed; ADR-029
-- (d) drawing + fonts — part 1 **done**: geometry/line/font/text, 15 cases, diff 15/15, fuzz 9/9, deviation hunt 15/15, gate passed; ADR-030. Part 2 **done**: filter/dither, 14 cases, diff 14/14, fuzz 9/9, deviation hunt 9/9, gate passed; ADR-031. Part 3 **done**: image/GIF, 10 cases, diff 10/10, fuzz 9/9, deviation hunt 9/9, gate passed; ADR-032.
+- (d) drawing + fonts — part 1 **done**: geometry/line/font/text, 15 cases, diff 15/15, fuzz 9/9, deviation hunt 15/15, gate passed; ADR-030. Part 2 **done**: filter/dither, 14 cases, diff 14/14, fuzz 9/9, deviation hunt 9/9, gate passed; ADR-031. Part 3 **done**: image/GIF, 15 cases (5 resize), diff 15/15, fuzz 9/9, deviation hunt 9/9, resize parity 0 differing pixels, gate passed; ADR-032.
 - (e) `dist/bot/PixelQueue.js` (reuses `rust/pixelbot-core`)
 - (f) PPScript — **out of scope by user decision 2026-11-28**: `ppscript/*` and the `PPScript.js`
   CLI are not ported; no evaluator design/implementation.

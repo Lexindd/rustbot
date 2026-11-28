@@ -55,7 +55,14 @@ const { Canvas } = require(path.join(root, 'dist', 'util', 'canvas', 'Canvas.js'
     { op: 'errors', cases: [{ animation: {} }, { animation: { path: 'D:/no.gif', type: 0 } }] },
   ]);
 
+  const pngRaw = Array.from(png.bitmap.data);
+  const pngBitmap = { width: png.bitmap.width, height: png.bitmap.height, data: pngRaw };
   add('error-unknown-op', [{ op: 'notAnOp' }]);
+  add('resize-down-8', [{ op: 'resizeImage', bitmap: pngBitmap, width: 8, height: 8 }]);
+  add('resize-up-24', [{ op: 'resizeImage', bitmap: pngBitmap, width: 24, height: 24 }]);
+  add('resize-width-only', [{ op: 'resizeImage', bitmap: pngBitmap, width: 32, height: 16 }]);
+  add('resize-height-only', [{ op: 'resizeImage', bitmap: pngBitmap, width: 16, height: 32 }]);
+  add('resize-auto', [{ op: 'resizeImage', bitmap: pngBitmap, width: -1, height: 8 }]);
 
   const out = path.join(__dirname, '..', 'record-harness-draw3', 'inputs.jsonl');
   const lines = cases.map((c) => JSON.stringify({ fn: 'runOps', args: [c.ops] }));

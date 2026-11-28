@@ -390,8 +390,16 @@ that `AnimationDrawer.get()` calls with the frame index, producing a Promise tha
 rejects as an invalid mode; recorded animation cases therefore supply a frame-indexed ROWS mode
 through `modeKind`, and the original error path is recorded too.
 Consequences:
-- No resize/scale case is recorded: Jimp interpolation vs a Rust crate can differ and would need
-  a user decision. That remains a known gap, not a silent substitution.
+- Resize gap closed 2026-11-28 at the user's request: `electron.js:278-289` really calls
+  `drawImage({width,height})`, and the only reachable mode is `Jimp.RESIZE_BILINEAR`
+  (`ImageUtil.js:55/58/61`); no bicubic/nearest/hermite/bezier call exists in `dist/`.
+  `AnimationDrawer` passes no width/height, so it never resizes. Instead of choosing an `image`
+  crate filter with different weights, the port hand-copies Jimp's `bilinearInterpolation`
+  from `@jimp/plugin-resize/src/modules/resize2.js:50-104` (floor/ceil neighbours,
+  `(k-kMin)*vMax+(kMax-k)*vMin`, `Math.round`). Five cases with the real 16×16 PNG were recorded
+  (8×8, 24×24, 32×16, 16×32 and AUTO width). `verify-resize.js` reports **0 differing pixels,
+  0 differing channels, max abs diff 0** for all five; no user decision on interpolation was
+  needed and no shortcut was taken.
 - Real PNG (16×16 icon) and three real GIF fixtures from the app's `node_modules` were used with
   `--inputs`. `gif` matched gifuct-js frame RGBA, delays and disposal types for all of them; no
   pixel-output question was needed. Transparent pixels are normalized to `(0,0,0,0)` because

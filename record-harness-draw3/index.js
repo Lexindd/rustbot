@@ -3,6 +3,7 @@
 // as compressed bytes. Bot.js is stubbed only for tsc metadata.
 const fs = require('fs');
 const gifuct = require('../../pxpbot/resources/app/node_modules/gifuct-js');
+const Jimp = require('../../pxpbot/resources/app/node_modules/jimp');
 const { loadCompiled } = require('./load-compiled');
 const { Canvas } = require('../../pxpbot/resources/app/dist/util/canvas/Canvas.js');
 const { ImageDrawer } = loadCompiled('util/drawing/ImageDrawer.js', 'require("../../bot/Bot")');
@@ -101,6 +102,13 @@ async function runOne(op, bot) {
         protection: bot._protection.slice(),
         stats: bot.stats.images,
       };
+    }
+    case 'resizeImage': {
+      const bitmap = op.bitmap;
+      const img = new Jimp(bitmap.width, bitmap.height);
+      img.bitmap.data = Buffer.from(bitmap.data);
+      const out = img.resize(op.width, op.height, Jimp.RESIZE_BILINEAR);
+      return { width: out.bitmap.width, height: out.bitmap.height, data: Array.from(out.bitmap.data) };
     }
     case 'gifData':
       return gifFrames(op.bytes || []);

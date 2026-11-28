@@ -244,6 +244,62 @@ fn gif_color_grids(bytes: &[u8], transparent: Option<[i64; 3]>) -> Result<Value,
     Ok(Value::Array(out))
 }
 
+fn jround(x: f64) -> f64 {
+    let r = (x + 0.5).floor();
+    if r == 0.0 && x < 0.0 {
+        -0.0
+    } else {
+        r
+    }
+}
+
+fn jimp_interpolate(k: f64, kmin: usize, vmin: u8, kmax: usize, vmax: u8) -> u8 {
+    if kmin == kmax {
+        return vmin;
+    }
+    let value = (k - kmin as f64) * vmax as f64 + (kmax as f64 - k) * vmin as f64;
+    jround(value).clamp(0.0, 255.0) as u8
+}
+
+/// Exact port of Jimp's bilinearInterpolation (@jimp/plugin-resize resize2.js:50).
+fn jimp_bilinear(src: &[u8], sw: usize, sh: usize, dw: usize, dh: usize) -> Vec<u8> {
+    let mut dst = vec![0u8; dw * dh * 4];
+    for iy in 0..dh {
+        for ix in 0..dw {
+            let pos = (iy * dw + ix) * 4;
+            let x = (ix as f64 * sw as f64) / dw as f64;
+            let xmin = x.floor() as usize;
+            let xmax = (x.ceil() as usize).min(sw - 1);
+            let y = (iy as f64 * sh as f64) / dh as f64;
+            let ymin = y.floor() as usize;
+            let ymax = (y.ceil() as usize).min(sh - 1);
+            for offset in 0..4 {
+                let vmin = jimp_interpolate(
+                    x,
+                    xmin,
+                    src[(ymin * sw + xmin) * 4 + offset],
+                    xmax,
+                    src[(ymin * sw + xmax) * 4 + offset],
+                );
+                let value = if ymax == ymin {
+                    vmin
+                } else {
+                    let vmax = jimp_interpolate(
+                        x,
+                        xmin,
+                        src[(ymax * sw + xmin) * 4 + offset],
+                        xmax,
+                        src[(ymax * sw + xmax) * 4 + offset],
+                    );
+                    jimp_interpolate(y, ymin, vmin, ymax, vmax)
+                };
+                dst[pos + offset] = value;
+            }
+        }
+    }
+    dst
+}
+
 async fn run_one(op: &Value, bot: &mut Bot) -> Result<Value, String> {
     let name = op["op"]
         .as_str()
@@ -253,6 +309,29 @@ async fn run_one(op: &Value, bot: &mut Bot) -> Result<Value, String> {
         .map(|a| a.iter().map(|x| i(x) as u8).collect())
         .unwrap_or_default();
     match name {
+        "resizeImage" => {
+            let bitmap = &op["bitmap"];
+            let sw = i(&bitmap["width"]) as usize;
+            let sh = i(&bitmap["height"]) as usize;
+            let src: Vec<u8> = bitmap["data"]
+                .as_array()
+                .map(|a| a.iter().map(|v| i(v) as u8).collect())
+                .unwrap_or_default();
+            let mut dw = i(&op["width"]);
+            let mut dh = i(&op["height"]);
+            if dw == -1 {
+                dw = (sw as f64 * dh as f64 / sh as f64).round() as i64;
+            }
+            if dh == -1 {
+                dh = (sh as f64 * dw as f64 / sw as f64).round() as i64;
+            }
+            let dw = dw.max(1) as usize;
+            let dh = dh.max(1) as usize;
+            Ok(json!({
+                "width": dw, "height": dh,
+                "data": jimp_bilinear(&src, sw, sh, dw, dh),
+            }))
+        }
         "drawImage" => {
             let image = &op["image"];
             let flags = op.get("flags").unwrap_or(image);

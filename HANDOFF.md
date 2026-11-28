@@ -10,8 +10,8 @@
     `--inputs`. Frame RGBA, delays and disposal types matched (ADR-032).
   - `diff` **10/10**, `fuzz --seed 42` **9/9**, pre-gate deviation hunt **9/9**, `gate` passed
     all 13 checks (coverage 42%).
-  - Known gap: Jimp resize/scale interpolation was not recorded; it needs a user decision before
-    a Rust interpolation crate is chosen.
+  - Resize gap closed: Jimp bilinear (the only reachable mode) was hand-ported; five real-PNG
+    scales match with 0 differing pixels (`verify-resize.js`). 15 cases now, gate passed.
 - Out of scope by user decision: `ppscript/*`, `PPScript.js`, `auth/Login.js` (`MAP.md`).
 - Next: **(e) `dist/bot/PixelQueue.js`** (reuses `rust/pixelbot-core`). Wait for approval.
 

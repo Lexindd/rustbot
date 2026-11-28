@@ -8,3 +8,8 @@ anim-gif
 anim-gif-transparent
 errors
 error-unknown-op
+resize-down-8
+resize-up-24
+resize-width-only
+resize-height-only
+resize-auto
