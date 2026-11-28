@@ -52,3 +52,6 @@ sort-chain-hilbert
 sort-chain-step
 op-errors
 unknown-op
+fibonacci-center
+rotate-key-order
+sort-by-color-missing-row

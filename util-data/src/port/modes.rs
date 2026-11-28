@@ -220,6 +220,12 @@ impl Painter {
 // ---------------------------------------------------------------------------
 
 pub fn base(name: &str, px: &Pixels) -> Result<Vec<Coord>, String> {
+    base_with_opts(name, px, &ConfigOpts::default())
+}
+
+/// Base traversal with the static setters the JS functions expose, e.g.
+/// `BaseModes.FIBONACCI.center(x, y)` (ADR-027).
+pub fn base_with_opts(name: &str, px: &Pixels, opts: &ConfigOpts) -> Result<Vec<Coord>, String> {
     match name {
         "ROWS" => Ok(rows(px)),
         "COLUMNS" => Ok(columns(px)),
@@ -232,7 +238,7 @@ pub fn base(name: &str, px: &Pixels) -> Result<Vec<Coord>, String> {
         "HILBERT" => Ok(hilbert(px)),
         "HAMILTONIAN_SNAKE" => hamiltonian_snake(px),
         "HUMAN" => Ok(human(px)),
-        "FIBONACCI" => Ok(fibonacci(px)),
+        "FIBONACCI" => Ok(fibonacci(px, opts.center)),
         "SPARSE_GRID" => Ok(sparse_grid(px)),
         "DOODLE" => Ok(doodle(px)),
         "HUMAN_DOODLE" => Ok(human_doodle(px)),
@@ -667,12 +673,12 @@ fn human(px: &Pixels) -> Vec<Coord> {
     p.coords
 }
 
-fn fibonacci(px: &Pixels) -> Vec<Coord> {
+fn fibonacci(px: &Pixels, center: Option<(f64, f64)>) -> Vec<Coord> {
     let w = px.width;
     let h = px.height;
-    // `BaseModes.FIBONACCI.center(x,y)` is unreachable through `base(name,px)`.
-    let cx = (w as f64 / 2.0).floor();
-    let cy = (h as f64 / 2.0).floor();
+    // JS: `fn.cx ?? Math.floor(pixels.width / 2)`.
+    let cx = center.map_or((w as f64 / 2.0).floor(), |c| c.0);
+    let cy = center.map_or((h as f64 / 2.0).floor(), |c| c.1);
     let n = (w * h) as usize;
     let phi = (1.0 + 5.0f64.sqrt()) / 2.0;
     let k = (PI / 2.0) / phi.ln();
@@ -1221,7 +1227,7 @@ pub fn config(
         "SHUFFLE_COLUMNS" => shuffle_columns(coords, px),
         "MIRROR" => Ok(mirror(coords, px, opts)),
         "STEP" => Ok(step(coords, opts)),
-        "SORT_BY_COLOR" => Ok(sort_by_color(coords, px)),
+        "SORT_BY_COLOR" => sort_by_color(coords, px),
         _ => Err(format!("unknown config: {}", name)),
     }
 }
@@ -1233,20 +1239,44 @@ fn reverse(coords: &[Coord]) -> Vec<Coord> {
 }
 
 fn rotate(coords: &[Coord], px: &Pixels, opts: &ConfigOpts) -> Vec<Coord> {
-    let cx = opts
-        .center
-        .map(|c| c.0)
-        .unwrap_or((px.width as f64 / 2.0).floor());
-    let cy = opts
-        .center
-        .map(|c| c.1)
-        .unwrap_or((px.height as f64 / 2.0).floor());
+    let mut cx = (px.width as f64 / 2.0).floor();
+    let mut cy = (px.height as f64 / 2.0).floor();
     let mut angle = PI / 2.0;
-    if let Some(deg) = opts.degrees {
-        angle = deg * PI / 180.0;
-    }
-    if let Some(rad) = opts.radians {
-        angle = rad;
+    // The shim calls the JS setters in JSON key order; degrees and radians
+    // write the same field, so the last one in insertion order wins (ADR-027).
+    if opts.order.is_empty() {
+        if let Some(c) = opts.center {
+            cx = c.0;
+            cy = c.1;
+        }
+        if let Some(deg) = opts.degrees {
+            angle = deg * PI / 180.0;
+        }
+        if let Some(rad) = opts.radians {
+            angle = rad;
+        }
+    } else {
+        for key in &opts.order {
+            match key.as_str() {
+                "center" => {
+                    if let Some(c) = opts.center {
+                        cx = c.0;
+                        cy = c.1;
+                    }
+                }
+                "degrees" => {
+                    if let Some(deg) = opts.degrees {
+                        angle = deg * PI / 180.0;
+                    }
+                }
+                "radians" => {
+                    if let Some(rad) = opts.radians {
+                        angle = rad;
+                    }
+                }
+                _ => {}
+            }
+        }
     }
     let (cos, sin) = (angle.cos(), angle.sin());
     coords
@@ -1531,24 +1561,63 @@ fn step(coords: &[Coord], opts: &ConfigOpts) -> Vec<Coord> {
     }
 }
 
-fn sort_by_color(coords: &[Coord], px: &Pixels) -> Vec<Coord> {
+fn sort_by_color(coords: &[Coord], px: &Pixels) -> Result<Vec<Coord>, String> {
     let mut items: Vec<(f64, Coord)> = Vec::with_capacity(coords.len());
     for c in coords {
         let (x, y) = (c[0], c[1]);
-        // The JS indexes `pixels.pixels[x][y]` (x first) and defaults to 0.
+        // JS indexes `pixels.pixels[x][y]`; the `?? 0` guards only the value,
+        // not a missing row, so a missing outer row throws a TypeError.
         let val = if x >= 0.0 && y >= 0.0 {
             let xi = x as usize;
             let yi = y as usize;
-            if xi < px.pixels.len() && yi < px.pixels[xi].len() {
-                px.pixels[xi][yi]
-            } else {
-                0.0
-            }
+            let row = px
+                .pixels
+                .get(xi)
+                .ok_or("Cannot read properties of undefined (reading '0')")?;
+            row.get(yi).copied().unwrap_or(0.0)
         } else {
             0.0
         };
         items.push((val, c.clone()));
     }
     items.sort_by(|a, b| ord_cmp(a.0, b.0));
-    items.into_iter().map(|(_, c)| c).collect()
+    Ok(items.into_iter().map(|(_, c)| c).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// ADR-026 item 1: the JS never returns on 0x0; the port deliberately
+    /// returns an error. `hang-child.js` documents the non-termination.
+    #[test]
+    fn empty_hamiltonian_returns_error_instead_of_hanging() {
+        let px = Pixels {
+            width: 0,
+            height: 0,
+            pixels: Vec::new(),
+        };
+        assert_eq!(hamiltonian_snake(&px).err().as_deref(), Some("empty grid"));
+    }
+
+    /// ADR-027: degrees/radians are applied in JSON key order.
+    #[test]
+    fn rotate_setter_order_is_preserved() {
+        let px = Pixels {
+            width: 4,
+            height: 4,
+            pixels: Vec::new(),
+        };
+        let coords = vec![vec![0.0, 0.0], vec![2.0, 0.0], vec![0.0, 2.0]];
+        let mut opts = ConfigOpts {
+            order: vec!["radians".into(), "degrees".into()],
+            radians: Some(1.0),
+            degrees: Some(45.0),
+            ..Default::default()
+        };
+        let first = rotate(&coords, &px, &opts);
+        opts.order = vec!["degrees".into(), "radians".into()];
+        let second = rotate(&coords, &px, &opts);
+        assert_ne!(first, second);
+    }
 }

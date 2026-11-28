@@ -35,6 +35,8 @@ See `DECISIONS.md`.
 - ADR-023 crate-level lift is manual; front-door/wire skipped for the core
 - ADR-024 whole-app waves, legacy files and the `util/data` recording shim
 - ADR-025 `formatTime` locale is recorded (tr-TR) and parameterized in Rust
+- ADR-026 recorded deviations in `util/data`
+- ADR-027 three deviations closed with recorded cases; 0x0 Hamiltonian stays intentional
 
 ## Units
 
@@ -74,7 +76,7 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 ## Waves
 
 - wave 0: `index.ts` (done, lifted)
-- (a) `dist/util/data` — **done**: diff 54/54, fuzz 9/9 (seed 42), gate passed; ADR-024..026
+- (a) `dist/util/data` — **done**: 57 cases (3 appended for ADR-027), diff 57/57, fuzz 9/9 (seed 42), gate passed; ADR-024..027
 - (b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper
 - (c) `dist/util/canvas/Canvas.js`
 - (d) drawing + fonts

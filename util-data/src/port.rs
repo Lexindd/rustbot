@@ -8,7 +8,7 @@
 mod modes;
 mod pinned;
 
-use modes::{base, config};
+use modes::{base, base_with_opts, config};
 use serde_json::{json, Value};
 
 pub type Coord = Vec<f64>;
@@ -22,6 +22,9 @@ pub struct Pixels {
 
 #[derive(Clone, Default)]
 pub struct ConfigOpts {
+    /// JSON key order of the `opts` object; setters writing the same field must
+    /// be applied in this order (ADR-027).
+    pub order: Vec<String>,
     pub center: Option<(f64, f64)>,
     pub degrees: Option<f64>,
     pub radians: Option<f64>,
@@ -568,6 +571,9 @@ fn config_opts(op: &Value) -> Result<ConfigOpts, String> {
         &op["opts"]
     };
     let mut out = ConfigOpts::default();
+    if let Some(map) = opts.as_object() {
+        out.order = map.keys().cloned().collect();
+    }
     if !opts.is_null() {
         if let Some(c) = opts["center"].as_array() {
             out.center = Some((num(&c[0]), num(&c[1])));
@@ -616,7 +622,12 @@ fn run_one(op: &Value) -> Result<Value, String> {
         "statLine" => stat_line(op),
         "base" => {
             let px = pixels_of(op);
-            Ok(coords_value(&base(op["name"].as_str().unwrap_or(""), &px)?))
+            let opts = config_opts(op)?;
+            Ok(coords_value(&base_with_opts(
+                op["name"].as_str().unwrap_or(""),
+                &px,
+                &opts,
+            )?))
         }
         "sort" | "of" => {
             let px = pixels_of(op);

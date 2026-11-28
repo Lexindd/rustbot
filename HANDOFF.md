@@ -5,11 +5,13 @@
 - Wave 0 (`pixelbot-core`): lifted to a pure Rust library earlier this session. Its post-lift
   `rust-anything gate` still fails only the napi `behavior` check by design (see below).
 - Wave (a) `dist/util/data`: **done**. One crate `rust/util-data` (napi 2, no `build.rs`),
-  recorded through `rust/record-harness-data` with 54 cases and `--pin-clock` (tr-TR).
-  - `diff`: **54/54**; `fuzz --cases 30 --seed 42`: **9/9** fresh cases match.
+  recorded through `rust/record-harness-data` with 57 cases and `--pin-clock` (tr-TR).
+  - `diff`: **57/57**; `fuzz --cases 30 --seed 42`: **9/9** fresh cases match.
   - `gate`: **passed** all 13 checks (fmt, clippy, tests, unsafe, lockfile, ported, size 1.1x,
-    literals, tests, error cases, panics, build, coverage 94%, api, behavior).
-  - ADR-024/025/026 document the shim, locale and four recorded deviations.
+    literals, tests, error cases, panics, build, coverage 95%, api, behavior).
+  - ADR-024/025 document the shim and locale. ADR-026/027: three deviations closed with cases
+    55-57 (FIBONACCI center, ROTATE setter order, SORT_BY_COLOR TypeError); the `0×0` Hamiltonian
+    hang remains an intentional port difference, proven by a Rust test and `hang-child.js`.
 - Next wave: **(b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper**.
   Do not start without the user's go-ahead.
 

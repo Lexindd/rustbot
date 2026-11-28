@@ -241,6 +241,21 @@ add('op-errors', [
 ]);
 add('unknown-op', [{ op: 'notAnOp' }]);
 
+// --- ADR-027 cases: the three ADR-026 deviations that had a recorded outcome.
+const px6 = pixels(6, 4, () => 0);
+add('fibonacci-center', [
+  { op: 'base', name: 'FIBONACCI', pixels: px6 },
+  { op: 'base', name: 'FIBONACCI', pixels: px6, opts: { center: [5, 3] } },
+  { op: 'base', name: 'FIBONACCI', pixels: px6 },
+]);
+add('rotate-key-order', [
+  { op: 'config', name: 'ROTATE', coords: [[0, 0], [2, 0], [0, 2]], pixels: { width: 4, height: 4 }, opts: { radians: 1, degrees: 45 } },
+  { op: 'config', name: 'ROTATE', coords: [[0, 0], [2, 0], [0, 2]], pixels: { width: 4, height: 4 }, opts: { degrees: 45, radians: 1 } },
+]);
+add('sort-by-color-missing-row', [
+  { op: 'config', name: 'SORT_BY_COLOR', coords: [[0, 0], [1, 1]], pixels: { width: 2, height: 2, pixels: [] } },
+]);
+
 const lines = cases.map((c) => JSON.stringify({ fn: 'runOps', args: [c.ops], name: c.name }));
 // `record --inputs` expects {"fn","args"}; the name is kept in a sidecar file.
 const plain = cases.map((c) => JSON.stringify({ fn: 'runOps', args: [c.ops] }));

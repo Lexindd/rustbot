@@ -52,3 +52,6 @@
 {"fn":"runOps","args":[[{"op":"sort","base":"ROWS","configs":[{"name":"STEP","opts":{"every":2}},{"name":"MIRROR","opts":{"verticalMirror":true}},{"name":"SPLICE","opts":{"start":1,"end":3,"remove":false}}],"pixels":{"width":4,"height":3,"pixels":[[0,2,0],[1,3,1],[2,0,2],[3,1,3]]}}]]}
 {"fn":"runOps","args":[[{"op":"base","name":"NO_SUCH_MODE","pixels":{"width":4,"height":3,"pixels":[[0,2,0],[1,3,1],[2,0,2],[3,1,3]]}}]]}
 {"fn":"runOps","args":[[{"op":"notAnOp"}]]}
+{"fn":"runOps","args":[[{"op":"base","name":"FIBONACCI","pixels":{"width":6,"height":4,"pixels":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]}},{"op":"base","name":"FIBONACCI","pixels":{"width":6,"height":4,"pixels":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},"opts":{"center":[5,3]}},{"op":"base","name":"FIBONACCI","pixels":{"width":6,"height":4,"pixels":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]}}]]}
+{"fn":"runOps","args":[[{"op":"config","name":"ROTATE","coords":[[0,0],[2,0],[0,2]],"pixels":{"width":4,"height":4},"opts":{"radians":1,"degrees":45}},{"op":"config","name":"ROTATE","coords":[[0,0],[2,0],[0,2]],"pixels":{"width":4,"height":4},"opts":{"degrees":45,"radians":1}}]]}
+{"fn":"runOps","args":[[{"op":"config","name":"SORT_BY_COLOR","coords":[[0,0],[1,1]],"pixels":{"width":2,"height":2,"pixels":[]}}]]}

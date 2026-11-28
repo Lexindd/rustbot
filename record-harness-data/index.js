@@ -192,6 +192,17 @@ function runOne(op) {
     case 'base': {
       const fn = modes.BaseModes[op.name];
       if (!fn) throw new Error('unknown base mode: ' + op.name);
+      if (op.name === 'FIBONACCI') {
+        // Static setter on the compiled function; reset after the op so
+        // sequences stay independent (ADR-027).
+        const c = op.opts && op.opts.center;
+        fn.center(c ? c[0] : undefined, c ? c[1] : undefined);
+        try {
+          return fn(pixels);
+        } finally {
+          fn.center(undefined, undefined);
+        }
+      }
       return fn(pixels);
     }
     case 'sort':

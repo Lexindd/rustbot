@@ -240,18 +240,34 @@ locale is part of the recorded contract, not an implementation detail.
 
 ## ADR-026: Recorded deviations in the `util/data` port
 
+Status: accepted (2026-11-28); items 2-4 superseded by ADR-027
+Context: The faithful translation of 1,606 compiled `Modes.js` lines exposed four branches the
+first 54 recorded cases did not cover.
+Decision: Four deviations were documented rather than silently changed:
+1. `HAMILTONIAN_SNAKE` on `0×0`: **the original loops forever in its cycle-closing `while`;
+   the port returns `Err("empty grid")`.** This is an intentional, permanent deviation — a
+   Rust function cannot return what never returns. `record-harness-data-tools/hang-child.js`
+   demonstrates the hang (killed after 3 s) and a Rust unit test asserts the port's error.
+2. `FIBONACCI.center(x, y)` was unreachable in the first port — **fixed by ADR-027**.
+3. `degrees`/`radians` were applied in fixed order — **fixed by ADR-027**.
+4. `SORT_BY_COLOR` defaulted a missing row to `0.0` where JS throws — **fixed by ADR-027**.
+Consequences: Only item 1 remains as a documented difference. The other three now have their
+own recorded cases at the end of `cases.jsonl` (55-57).
+
+## ADR-027: Close three ADR-026 gaps with recorded cases
+
 Status: accepted (2026-11-28)
-Context: The faithful translation of 1,606 compiled `Modes.js` lines needed four guards where
-the source can hang, keep unreachable state, or lose JSON property order. The recorded cases
-do not exercise these branches; gate passes with 54/54 and fuzz 9/9.
-Decision: Keep these deviations, documented in `util-data/src/port/modes.rs`:
-1. `HAMILTONIAN_SNAKE` on a non-positive dimension returns `Err("empty grid")` instead of
-   hanging forever in JS's cycle-closing loop.
-2. `FIBONACCI.center(x, y)` is a static function property that the `base(name, pixels)` dispatch
-   cannot reach; only the default center is available in this crate.
-3. If both `degrees` and `radians` are supplied in one `opts`, Rust applies degrees then radians;
-   JS would apply them in JSON insertion order. No recorded case supplies both.
-4. `SORT_BY_COLOR` defaults a missing outer `pixels[x][y]` row to `0.0`; JS's `?? 0` guards only
-   the value. Not exercised by recorded cases.
-Consequences: These are not silent fixes — they are listed here so a later unit that depends on
-them can record cases and close the gap before using the port.
+Context: The user asked that deviations 2-4 be removed rather than documented. The original
+can produce outcomes for all three, so they can be characterized normally; item 1 cannot.
+Decision:
+- `base_with_opts(name, pixels, opts)` now carries `FIBONACCI.center(x, y)`; the shim sets and
+  resets the static JS setter around the op. Case 55 records default → `center(5,3)` → default.
+- `ConfigOpts` keeps the JSON object's key order in `order: Vec<String>`; `rotate` applies the
+  `center`/`degrees`/`radians` setters in that order, matching `Object.entries` in the shim.
+  Case 56 records both key orders.
+- `sort_by_color` returns `Err("Cannot read properties of undefined (reading '0')")` for a
+  missing outer row, matching the original `TypeError` (ADR-006). Case 57 records it.
+- A Rust unit test covers `0×0` Hamiltonian; no fabricated case was added to `cases.jsonl`.
+Consequences: The first 54 case lines are byte-identical to the previous recording; only three
+lines were appended. Re-recorded: 57 cases, `diff` 57/57, `fuzz --seed 42` 9/9, `gate` passed
+(13/13, coverage 95%). `show-deviations.js` now shows original == port for items 2-4.
