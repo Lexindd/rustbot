@@ -400,6 +400,31 @@ Consequences:
   (8×8, 24×24, 32×16, 16×32 and AUTO width). `verify-resize.js` reports **0 differing pixels,
   0 differing channels, max abs diff 0** for all five; no user decision on interpolation was
   needed and no shortcut was taken.
+
+## ADR-033: Wave (e) — PixelQueue deterministic surface
+
+Status: accepted (2026-11-28)
+Context: `PixelQueue.js` is a 1,177-line compiled class with a perpetual async `queueLoop`,
+34 async risk sites and 25 clock/random sites. The file does **not** import `pixelbot-core`; its
+rate-limit, burst and pacing helpers are separate implementations. Forcing the lifted
+`rust/pixelbot-core` crate into this unit would change behavior rather than reuse an existing call
+site.
+Decision: Crate `rust/pixel-queue` ports the deterministic public surface through
+`rust/record-harness-pixelqueue`: add/read/dedup, pause/start/clear, requeue, configure,
+setLoadData, stats, placement speed, `_rateLimitPenalty`, `_burstGuardDelay`, `_recordSend`,
+`placePixel` and the load presets. `queueLoop` is stubbed in the shim so the perpetual loop
+cannot dominate the recording; `--pin-clock` fixes `Date.now()`. The shim's `state()` copies the
+queue arrays but passes `data` objects and `timestamps` by reference; the port reproduces that at
+serialization time.
+Consequences:
+- `diff` 17/17, `fuzz --seed 42` 9/9, pre-gate deviation hunt 12/12, `gate` passed all 13 checks.
+- Not ported in this unit (out of recorded scope): the perpetual `queueLoop`/`sendPixel`/
+  `goThroughPixels` timing engine, `sortQueue`, `benchmarkTimeout`/`accurateTimeout`,
+  `resolvePixel`, `placeTree`, `sendWarPackets` and the promise-resolution paths. Gate coverage
+  is 60%; those lines are honestly unexecuted, not silently stubbed in the port.
+- The user's "reuse `pixelbot-core`" instruction cannot be satisfied as a direct dependency
+  without inventing a call site the original does not have; a decision is needed if forced
+  integration is still wanted.
 - Real PNG (16×16 icon) and three real GIF fixtures from the app's `node_modules` were used with
   `--inputs`. `gif` matched gifuct-js frame RGBA, delays and disposal types for all of them; no
   pixel-output question was needed. Transparent pixels are normalized to `(0,0,0,0)` because

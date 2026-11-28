@@ -1,0 +1,17 @@
+{"fn":"runOps","args":[[{"op":"presets"}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":2,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":3,"y":4,"col":7,"side":0},"speed":16,"resolve":false}},{"op":"read"},{"op":"clear"}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":2,"y":2,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":9,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":11,"side":0},"speed":16,"resolve":false}},{"op":"read"}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"pause"},{"op":"add","p":{"data":{"x":2,"y":2,"col":6,"side":1},"speed":16,"resolve":false}},{"op":"start"}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"requeue","qp":{"data":{"x":0,"y":0,"col":8,"side":1},"speed":16,"resolve":false}},{"op":"requeue","qp":{"data":{"x":1,"y":1,"col":9,"side":1},"speed":16,"resolve":false}}]]}
+{"fn":"runOps","args":[[{"op":"configure","opts":{"dedup":false,"brushCycle":false,"rateFloor":false,"preclaim":false}},{"op":"configure","opts":{"dedup":true,"preclaim":true}}]]}
+{"fn":"runOps","args":[[{"op":"setLoadData","preset":"SAFE"},{"op":"setLoadData","preset":"FASTEST"}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"stats"}]]}
+{"fn":"runOps","args":[[{"op":"speed","value":12,"autoFix":true,"times":2},{"op":"speed","value":20,"autoFix":false,"suppress":true,"times":2}]]}
+{"fn":"runOps","args":[[{"op":"penalty","ratelimited":true},{"op":"penalty","ratelimited":true},{"op":"penalty","ratelimited":false}]]}
+{"fn":"runOps","args":[[{"op":"record"},{"op":"record"},{"op":"record"},{"op":"burst"}]]}
+{"fn":"runOps","args":[[{"op":"record","protect":true},{"op":"record","protect":false}]]}
+{"fn":"runOps","args":[[{"op":"place","pixel":{"async":false,"x":2,"y":3,"col":5}}]]}
+{"fn":"runOps","args":[[{"op":"place","pixel":{"async":false,"x":-1,"y":3,"col":5}},{"op":"place","pixel":{"async":false,"x":2,"y":3,"col":999}}]]}
+{"fn":"runOps","args":[[{"op":"place","pixel":{"async":false,"x":2,"y":3,"col":5,"protect":true}},{"op":"place","pixel":{"async":false,"x":2,"y":3,"col":5}}]]}
+{"fn":"runOps","args":[[{"op":"place","pixel":{"async":false,"x":4,"y":5,"col":5},"bot":{"pixels":{"4,5":65535}}}]]}
+{"fn":"runOps","args":[[{"op":"notAnOp"}]]}

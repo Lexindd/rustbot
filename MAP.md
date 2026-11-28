@@ -42,6 +42,7 @@ See `DECISIONS.md`.
 - ADR-030 scope exclusions and wave (d) part 1 (geometry/line/font/text)
 - ADR-031 wave (d) part 2 (filter/dither) with real image pixels
 - ADR-032 wave (d) part 3 (image/GIF) with the gif crate
+- ADR-033 wave (e) PixelQueue deterministic surface
 
 ## Units
 
@@ -57,6 +58,7 @@ See `DECISIONS.md`.
 | `dist/util/drawing/{GeometryDrawer,LineDrawer,fonts/Font,fonts/TextWriter}.js` | **done 2026-11-28** | Wave (d) part 1. Crate `rust/draw-basic`; gate passed. |
 | `dist/util/drawing/{ImageEffects,ImageUtil}.js` | **done 2026-11-28** | Wave (d) part 2. Crate `rust/draw-filter`; real 16x16 PNG raw pixels; gate passed. |
 | `dist/util/drawing/{ImageDrawer,AnimationDrawer}.js` | **done 2026-11-28** | Wave (d) part 3. Crate `rust/draw-image`; `gif` crate, raw RGBA frames; gate passed. |
+| `dist/bot/PixelQueue.js` (deterministic surface) | **done 2026-11-28** | Wave (e). Crate `rust/pixel-queue`; gate passed. Timing engine not ported. |
 
 ## Ported unit
 
@@ -90,7 +92,7 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 - (b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper — **done**: 22 cases, diff 22/22, fuzz 9/9, deviation hunt 25/25, gate passed; ADR-028
 - (c) `dist/util/canvas/Canvas.js` — **done**: 16 cases, diff 16/16, fuzz 9/9, deviation hunt 17/17, gate passed; ADR-029
 - (d) drawing + fonts — part 1 **done**: geometry/line/font/text, 15 cases, diff 15/15, fuzz 9/9, deviation hunt 15/15, gate passed; ADR-030. Part 2 **done**: filter/dither, 14 cases, diff 14/14, fuzz 9/9, deviation hunt 9/9, gate passed; ADR-031. Part 3 **done**: image/GIF, 15 cases (5 resize), diff 15/15, fuzz 9/9, deviation hunt 9/9, resize parity 0 differing pixels, gate passed; ADR-032.
-- (e) `dist/bot/PixelQueue.js` (reuses `rust/pixelbot-core`)
+- (e) `dist/bot/PixelQueue.js` — deterministic surface **done**: 17 cases, diff 17/17, fuzz 9/9, deviation hunt 12/12, gate passed; ADR-033. Perpetual loop/timing engine out of scope; no direct `pixelbot-core` import exists in the original.
 - (f) PPScript — **out of scope by user decision 2026-11-28**: `ppscript/*` and the `PPScript.js`
   CLI are not ported; no evaluator design/implementation.
 - (g) Connection, PacketHandler, InternalListeners, Bot (network test strategy needs user approval)
