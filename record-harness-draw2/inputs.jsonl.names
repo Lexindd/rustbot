@@ -1,0 +1,14 @@
+effects
+closest-colors
+filter-STANDARD-NONE
+filter-STANDARD-GREYSCALE
+filter-STANDARD-INVERT
+filter-FLOYD_STEINBERG-NONE
+filter-FLOYD_STEINBERG-GREYSCALE
+filter-FLOYD_STEINBERG-INVERT
+filter-small-alpha
+apply-jimp
+util-pixels
+util-buffer
+util-errors
+error-unknown-effect

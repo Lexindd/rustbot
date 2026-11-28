@@ -354,3 +354,23 @@ Consequences:
   fixing empty-geometry results (`[]`, not an error) and tab/CR handling in text.
 - `diff` 15/15, `fuzz --seed 42` 9/9, `gate` passed all 13 checks with a single bounded run
   (<10 min). Next sub-part: filter/dither; then image/GIF.
+
+## ADR-031: Wave (d) part 2 — filter/dither with real image pixels
+
+Status: accepted (2026-11-28)
+Context: `ImageEffects.js` (FilterMode STANDARD/FLOYD_STEINBERG, EffectMode NONE/GREYSCALE/INVERT)
+and `ImageUtil.js` are the active filter/dither path; `ImageFilter.js` stays out of scope
+(`fan_in=0`, already listed in `MAP.md`). Jimp is the external dependency; real PNG bytes are not
+a stable comparison target for this port.
+Decision: One crate `rust/draw-filter` recorded through `rust/record-harness-draw2`. A real
+16×16 PNG from the app's own `node_modules` is decoded once by Jimp in `make-inputs.js` and fed
+as raw RGBA through `--inputs`; the port compares **pixel arrays**, never compressed bytes.
+Jimp's `intToRGBA` is ported with explicit `& 0xff` masks (a missing mask produced a wrong
+palette id during the first diff). `getPixelData` supports the `pixels` and local `buffer`
+branches plus their error paths; remote `path`/`url` image decoding is deferred to part 3.
+Consequences:
+- `diff` 14/14 (first 13 case lines byte-identical; one top-level error case appended for
+  ADR-006), `fuzz --seed 42` 9/9, pre-gate deviation hunt 9/9, `gate` passed all 13 checks.
+- The real PNG's filtered output matched the original for every mode/effect combination; no
+  Jimp pixel-output question was needed.
+- Part 3 (image/GIF) will choose the PNG/GIF decode crates and revisit real image bytes.
