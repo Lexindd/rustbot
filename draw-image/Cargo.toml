@@ -1,0 +1,27 @@
+[package]
+name = "draw-image-rs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Rust port of wave (d) part 3: ImageDrawer + AnimationDrawer (gif crate replaces gifuct-js)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+napi = { version = "2", features = ["napi8", "async"] }
+napi-derive = "2"
+futures = "0.3"
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
+gif = "0.13"
+
+[profile.release]
+lto = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"

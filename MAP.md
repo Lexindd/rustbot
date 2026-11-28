@@ -41,6 +41,7 @@ See `DECISIONS.md`.
 - ADR-029 wave (c) Canvas: flate2, flat ndarray, decompressed comparison
 - ADR-030 scope exclusions and wave (d) part 1 (geometry/line/font/text)
 - ADR-031 wave (d) part 2 (filter/dither) with real image pixels
+- ADR-032 wave (d) part 3 (image/GIF) with the gif crate
 
 ## Units
 
@@ -55,6 +56,7 @@ See `DECISIONS.md`.
 | `dist/util/canvas/Canvas.js` (+ `mapdata.bin`, `disttoocean.zbin`) | **done 2026-11-28** | Wave (c). Crate `rust/util-canvas`; flate2 replaces pako, flat `Vec<u16>` replaces ndarray; gate passed. |
 | `dist/util/drawing/{GeometryDrawer,LineDrawer,fonts/Font,fonts/TextWriter}.js` | **done 2026-11-28** | Wave (d) part 1. Crate `rust/draw-basic`; gate passed. |
 | `dist/util/drawing/{ImageEffects,ImageUtil}.js` | **done 2026-11-28** | Wave (d) part 2. Crate `rust/draw-filter`; real 16x16 PNG raw pixels; gate passed. |
+| `dist/util/drawing/{ImageDrawer,AnimationDrawer}.js` | **done 2026-11-28** | Wave (d) part 3. Crate `rust/draw-image`; `gif` crate, raw RGBA frames; gate passed. |
 
 ## Ported unit
 
@@ -87,7 +89,7 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 - (a) `dist/util/data` — **done**: 57 cases (3 appended for ADR-027), diff 57/57, fuzz 9/9 (seed 42), gate passed; ADR-024..027
 - (b) packets, NetUtil, UIDManager, Protector, Bounds, FlagUtil, Helper — **done**: 22 cases, diff 22/22, fuzz 9/9, deviation hunt 25/25, gate passed; ADR-028
 - (c) `dist/util/canvas/Canvas.js` — **done**: 16 cases, diff 16/16, fuzz 9/9, deviation hunt 17/17, gate passed; ADR-029
-- (d) drawing + fonts — part 1 **done**: geometry/line/font/text, 15 cases, diff 15/15, fuzz 9/9, deviation hunt 15/15, gate passed; ADR-030. Part 2 **done**: filter/dither, 14 cases, diff 14/14, fuzz 9/9, deviation hunt 9/9, gate passed; ADR-031. Part 3 (image/GIF) pending.
+- (d) drawing + fonts — part 1 **done**: geometry/line/font/text, 15 cases, diff 15/15, fuzz 9/9, deviation hunt 15/15, gate passed; ADR-030. Part 2 **done**: filter/dither, 14 cases, diff 14/14, fuzz 9/9, deviation hunt 9/9, gate passed; ADR-031. Part 3 **done**: image/GIF, 10 cases, diff 10/10, fuzz 9/9, deviation hunt 9/9, gate passed; ADR-032.
 - (e) `dist/bot/PixelQueue.js` (reuses `rust/pixelbot-core`)
 - (f) PPScript — **out of scope by user decision 2026-11-28**: `ppscript/*` and the `PPScript.js`
   CLI are not ported; no evaluator design/implementation.

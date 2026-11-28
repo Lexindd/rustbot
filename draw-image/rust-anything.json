@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\PxpReborn\\rust\\record-harness-draw3",
+  "unit": "index.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "draw-image-rs",
+  "exports": [
+    {
+      "name": "runOps",
+      "file": "index.js",
+      "line": 151,
+      "params": [
+        {
+          "name": "ops",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": true,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "float_tolerance": 1e-9,
+  "end_state": "scaffold"
+}

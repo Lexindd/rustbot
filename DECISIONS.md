@@ -374,3 +374,27 @@ Consequences:
 - The real PNG's filtered output matched the original for every mode/effect combination; no
   Jimp pixel-output question was needed.
 - Part 3 (image/GIF) will choose the PNG/GIF decode crates and revisit real image bytes.
+
+## ADR-032: Wave (d) part 3 — ImageDrawer/AnimationDrawer with the gif crate
+
+Status: accepted (2026-11-28)
+Context: `ImageDrawer.js` and `AnimationDrawer.js` are the final drawing units. `gifuct-js` has
+no crate-table entry; Jimp interpolation (bilinear/bicubic/nearest) is not guaranteed to match a
+Rust crate. GIF frames were compared as raw RGBA canvases, with delay and disposal metadata.
+Decision: One crate `rust/draw-image` recorded through `rust/record-harness-draw3`.
+`gifuct-js` -> `gif` crate 0.13 with `ColorOutput::RGBA`; compressed GIF bytes are never compared.
+Disposal method and delay are parsed from the GIF Graphic Control Extension and checked beside
+the RGBA frames. The shim stubs `Bot.js` only for tsc metadata and serves GIF bytes from a fake
+path so `AnimationDrawer.playGif()` runs unchanged. The default animation `mode` is a function
+that `AnimationDrawer.get()` calls with the frame index, producing a Promise that the original
+rejects as an invalid mode; recorded animation cases therefore supply a frame-indexed ROWS mode
+through `modeKind`, and the original error path is recorded too.
+Consequences:
+- No resize/scale case is recorded: Jimp interpolation vs a Rust crate can differ and would need
+  a user decision. That remains a known gap, not a silent substitution.
+- Real PNG (16×16 icon) and three real GIF fixtures from the app's `node_modules` were used with
+  `--inputs`. `gif` matched gifuct-js frame RGBA, delays and disposal types for all of them; no
+  pixel-output question was needed. Transparent pixels are normalized to `(0,0,0,0)` because
+  gifuct-js starts from a zeroed canvas.
+- `diff` 10/10, `fuzz --seed 42` 9/9, pre-gate deviation hunt 9/9, `gate` passed all 13 checks
+  (coverage 42%; the denominator includes the un-executed Modes/Canvas/NetUtil dependency chain).

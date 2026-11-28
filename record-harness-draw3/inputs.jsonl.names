@@ -1,0 +1,10 @@
+draw-real-png
+draw-small
+gif-data-constant
+gif-data-trans
+anim-set
+anim-set-timings
+anim-gif
+anim-gif-transparent
+errors
+error-unknown-op
