@@ -472,3 +472,46 @@ Consequences:
   current sequences, not silent stubs in the port.
 - Real-time `Clock`/`Runtime` and real `BotPort` implementations are intentionally deferred;
   this ADR is the note required by the user's approval.
+
+## ADR-035: Wave (g) network strategy and g1 boundary
+
+Status: accepted (2026-11-29)
+Context: The user approved the network strategy after (e): sub-waves g1 PacketHandler +
+InternalListeners, g2 Connection, g3 Bot; recorded packet flows with an injected fake socket and
+external edges; no local fake WebSocket server in the gate; each sub-wave gets diff, fuzz,
+deviation hunt, gate and commit+push, and g1 stops for review. The approved additions were to
+identify the exact `ServerClient` import, to derive packet flows from real compiled formats rather
+than invented bytes, to include malformed/missing/out-of-order frames in the deviation hunt, and
+to record that real ws/http implementations must be written at integration time.
+Decision: `Connection.js`, `PacketHandler.js` and `InternalListeners.js` import
+`dist/browser/client/ServerClient.js` (the active 254-line class), not the legacy
+`dist/browser/ServerClient.js` (173 lines, no importers). The bot path only uses `instanceof`
+checks; real ServerClient instances belong to `browser/SocketHook.js`. Per the user's follow-up,
+ServerClient remains an **injected edge** in g1..g3, is listed as **deferred (not out of scope)**
+g4 in `MAP.md` together with `SocketHook.js`, `RequestHandler.js` and `MenuParser.js`, and is never
+loaded into g1's coverage denominator. Auth/token logic lives in `Connection.js` and is ported in
+g2. Legacy `browser/ServerClient.js` will never be ported.
+Crate `rust/packet-flow` (g1) ports `PacketHandler.js` and `InternalListeners.js` with the
+`PAlive` helpers. The harness `rust/record-harness-packetflow` drives the real compiled modules
+through Engine.IO frames `0`/`40`/`2` and PXP frames `42["key",value]` — the exact format
+`Connection.send` builds with `42["type",JSON.stringify(value)]` — and records send/emit/listener
+effects from case-data bot/connection stubs. Frames cover handshake, auth, errors, rate changes,
+keepalive, pixels, canvas, areas/war, chat and malformed/duplicate/out-of-order input.
+Consequences:
+- Real `ws` and `http` implementations are **not** written here; they must be written when the
+  bot is integrated with the live connection, behind the same injected edges. No local fake
+  WebSocket server is part of the gate.
+- The harness pins clock and random exactly as recorded, so `PAlive`'s random keepalive string is
+  reproducible; `process.exit` is injected as a recorded call so fatal error branches can be
+  characterized without ending the recording process.
+- g1 is intentionally limited to these two files (plus PAlive). `Connection`, `Bot` and the
+  browser client stay out of this crate and are covered by later sub-waves.
+- Recorder performance root cause (found by measuring per case, then isolating each require in a
+  throwaway harness): runtime `Module._load` interception is not enough, because the recorder
+  resolves `require()` strings statically and scanned the userscript chain (`ws`, `Bot`,
+  `RequestHandler`, `MenuParser`) behind `ServerClient` — about 100 s per case. `load-compiled.js`
+  now writes source-replaced copies under the harness root with static `require` strings and
+  requires them once; full recording of 33 cases takes ~1 s. The harness installs its virtual
+  clock/timers once and resets only mutable state per case; no real timers or sockets are left
+  open. `diff` 33/33, `fuzz --seed 42` 9/9, deviation hunt 20/20, `gate` 13/13 with coverage 95%
+  (1184/1243 lines). A recorded `unknown op` case satisfies the recorder's error-path check.

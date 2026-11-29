@@ -44,6 +44,7 @@ See `DECISIONS.md`.
 - ADR-032 wave (d) part 3 (image/GIF) with the gif crate
 - ADR-033 wave (e) PixelQueue deterministic surface
 - ADR-034 wave (e) complete: trait-based runtime, full timing engine, real-time impl deferred
+- ADR-035 wave (g) strategy and g1: injected ServerClient edge, real compiled packet formats, g4 deferred
 
 ## Units
 
@@ -96,7 +97,16 @@ See `core-parity.md` for the ADR-019 behavior analysis and boundary results.
 - (e) `dist/bot/PixelQueue.js` - **full timing engine done** (supersedes the deterministic-surface scope): 36 cases, diff 36/36, fuzz 9/9 (seed 42), deviation hunt 12/12, gate 13/13 with coverage 87%; ADR-033 (initial boundary), ADR-034 (complete port, trait-based clock/scheduler and bot/connection, real-time implementation deferred). `queueLoop`, `sendPixel`, `goThroughPixels`, `sortQueue`, timeout/promise and resolve paths are ported. No direct `pixelbot-core` import exists in the original; no forced integration.
 - (f) PPScript — **out of scope by user decision 2026-11-28**: `ppscript/*` and the `PPScript.js`
   CLI are not ported; no evaluator design/implementation.
-- (g) Connection, PacketHandler, InternalListeners, Bot (network test strategy needs user approval)
+- (g) Connection, PacketHandler, InternalListeners, Bot — strategy approved 2026-11-29:
+  g1 PacketHandler+InternalListeners, g2 Connection, g3 Bot; recorded packet flows with an injected
+  fake socket; real ws/http implementation is written at integration time (ADR-035). No local fake
+  WebSocket server in the gate. `ServerClient` stays an injected edge in g1..g3.
+  - (g1) PacketHandler+InternalListeners — **done 2026-11-29**: 33 cases (1 recorded error path), diff 33/33, fuzz 9/9 (seed 42), deviation hunt 20/20 (including malformed/out-of-order frames), gate 13/13 with 95% coverage; ADR-035. Crate `rust/packet-flow`; harness `rust/record-harness-packetflow`. Compiled modules are loaded once through `load-compiled.js` with injected edges replaced in source (fixes recorder slowness).
+  - (g2) Connection (including auth/token logic) — pending.
+  - (g3) Bot — pending.
+- (g4) browser client — **deferred after g3** (not out of scope): `browser/client/ServerClient.js`,
+  `browser/SocketHook.js`, `browser/client/RequestHandler.js`, `browser/menu/MenuParser.js`.
+  Legacy `browser/ServerClient.js` (173 lines, no importers) will never be ported.
 - (h) Electron shell + preload (Tauri decision afterwards)
 
 ## Legacy / unreachable files — out of scope

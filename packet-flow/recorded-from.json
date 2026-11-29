@@ -1,0 +1,61 @@
+{
+  "unit": "index.js",
+  "files": 1,
+  "fingerprint": "51c83afe0fd194af",
+  "cases": 33,
+  "cases_hash": "0fc81fcfc7d5a0d3",
+  "coverage": {
+    "lines": 1243,
+    "reached": 1184,
+    "files": [
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/Helper.js",
+        "lines": 17,
+        "reached": 12,
+        "missed": "13-17"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/data/Errors.js",
+        "lines": 110,
+        "reached": 110,
+        "missed": ""
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/packets/Packets.js",
+        "lines": 169,
+        "reached": 167,
+        "missed": "163-164"
+      },
+      {
+        "file": "D:/PxpReborn/pxpbot/resources/app/dist/util/ping/PAlive.js",
+        "lines": 59,
+        "reached": 59,
+        "missed": ""
+      },
+      {
+        "file": "compiled-InternalListeners.js",
+        "lines": 398,
+        "reached": 361,
+        "missed": "15, 32-33, 39-40, 75-77, 79, 140, 164-165, 205, 228, 234-240, 248, 315-322, 333-339"
+      },
+      {
+        "file": "compiled-PacketHandler.js",
+        "lines": 160,
+        "reached": 152,
+        "missed": "3, 5-6, 22-24, 30-31"
+      },
+      {
+        "file": "index.js",
+        "lines": 289,
+        "reached": 282,
+        "missed": "12, 78-80, 106-107, 109"
+      },
+      {
+        "file": "load-compiled.js",
+        "lines": 41,
+        "reached": 41,
+        "missed": ""
+      }
+    ]
+  }
+}
