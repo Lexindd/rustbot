@@ -14,4 +14,23 @@
 {"fn":"runOps","args":[[{"op":"place","pixel":{"async":false,"x":-1,"y":3,"col":5}},{"op":"place","pixel":{"async":false,"x":2,"y":3,"col":999}}]]}
 {"fn":"runOps","args":[[{"op":"place","pixel":{"async":false,"x":2,"y":3,"col":5,"protect":true}},{"op":"place","pixel":{"async":false,"x":2,"y":3,"col":5}}]]}
 {"fn":"runOps","args":[[{"op":"place","pixel":{"async":false,"x":4,"y":5,"col":5},"bot":{"pixels":{"4,5":65535}}}]]}
-{"fn":"runOps","args":[[{"op":"notAnOp"}]]}
+{"fn":"runOps","args":[[{"op":"loop","start":true},{"op":"step","n":4}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":6,"side":1},"speed":16,"resolve":false}},{"op":"loop","start":true},{"op":"step","n":8}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":6,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":3,"y":3,"col":7,"side":1},"speed":16,"resolve":false}},{"op":"through"},{"op":"step","n":6},{"op":"bot","bot":{"pixels":{"1,1":5,"2,2":6,"3,3":7}}},{"op":"through"},{"op":"step","n":6}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"bot","bot":{"timeSinceConfirm":5000}},{"op":"tick","ms":1000},{"op":"through"},{"op":"step","n":3}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":6,"side":1},"speed":16,"resolve":false}},{"op":"bot","bot":{"war":true,"warZones":{"1,1":true}}},{"op":"through"},{"op":"step","n":6},{"op":"sendWar"}]]}
+{"fn":"runOps","args":[[{"op":"send","qp":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":0}},{"op":"bot","bot":{"nullPixels":true}},{"op":"send","qp":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":0,"_nullRetry":5}}]]}
+{"fn":"runOps","args":[[{"op":"bot","bot":{"connected":false,"verifyOk":false}},{"op":"send","qp":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":0}},{"op":"step","n":3}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":6,"side":1},"speed":16,"resolve":false}},{"op":"step","n":6}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":3,"y":3,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":1,"y":1,"col":6,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":7,"side":1},"speed":16,"resolve":false}},{"op":"sort"}]]}
+{"fn":"runOps","args":[[{"op":"finishQueue"},{"op":"loop","start":true},{"op":"step","n":4}]]}
+{"fn":"runOps","args":[[{"op":"applySpeed","qp":{"data":{"x":1,"y":1,"col":5,"side":1}}},{"op":"bot","bot":{"ratelimited":true}},{"op":"applySpeed","qp":{"data":{"x":2,"y":2,"col":6,"side":1}}}]]}
+{"fn":"runOps","args":[[{"op":"timeout","time":0},{"op":"timeout","time":30},{"op":"benchmark"}]]}
+{"fn":"runOps","args":[[{"op":"resolvePixel","oldCol":3,"qp":{"data":{"x":1,"y":1,"col":5,"side":1}}}]]}
+{"fn":"runOps","args":[[{"op":"bot","bot":{"emitError":"emit failed"}},{"op":"send","qp":{"data":{"x":1,"y":1,"col":5,"side":1},"speed":0}}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":2,"y":3,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"through"}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":4,"y":5,"col":7,"side":1},"speed":16,"resolve":false}},{"op":"through"}]]}
+{"fn":"runOps","args":[[{"op":"send","qp":{"data":{"x":3,"y":4,"col":6,"side":1},"speed":0}}]]}
+{"fn":"runOps","args":[[{"op":"send","qp":{"data":{"x":3,"y":4,"col":6,"brush":2,"protect":true,"side":1},"speed":0}}]]}
+{"fn":"runOps","args":[[{"op":"add","p":{"data":{"x":5,"y":5,"col":5,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":2,"y":2,"col":6,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":8,"y":1,"col":7,"side":1},"speed":16,"resolve":false}},{"op":"add","p":{"data":{"x":1,"y":9,"col":8,"side":1},"speed":16,"resolve":false}},{"op":"sort"}]]}
+{"fn":"runOps","args":[[{"op":"applySpeed","qp":{"data":{"x":1,"y":1,"col":5,"side":1}},"special":{"amount":20,"time":1000,"start":1700000000000}}]]}

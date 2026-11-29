@@ -20,6 +20,8 @@
 | canvas | Row-major 16-bit color buffer, 3000 pixels per row. | `canvas: &[u8]` |
 | queue index | Map from position key to queue position. | `queue_index` |
 | `runOps` / `run_ops` | Characterization replay of an operation sequence; not app API. | test-only `run_ops` in `port.rs` |
+| virtual clock | Deterministic `Date.now`/`setTimeout`/`setImmediate`/hrtime used while recording; a real-time implementation is deferred. | `Clock`, `Runtime`, `VirtualRuntime` (ADR-034) |
+| bot / connection ports | Case-data stubs now; wave (g) implements the same traits against the real connection. | `BotPort`, `ConnectionPort`, `CaseBot`, `CaseConnection` |
 | crate-level lift | Manual application of the lift checklist to a standalone library crate. | no rust-anything command; see ADR-023 |
 | pixels (mode input) | `{width, height, pixels[x][y]}` grid built by `PixelQueue.sortQueue`. | `Pixels` in `util-data/port.rs` |
 | base mode | Coordinate traversal (ROWS, HILBERT, RANDOM, ...). | `modes::base` |

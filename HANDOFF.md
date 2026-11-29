@@ -1,26 +1,28 @@
-# Handoff — 2026-11-28
+# Handoff — 2026-11-29
 
 ## Current state
 
-- Waves 0, (a), (b), (c), (d parts 1-3) and the deterministic surface of (e): **done**.
-- Resize gap closed in part 3: Jimp bilinear hand-ported, 0 differing pixels on 5 real-PNG scales.
-- Wave (e) PixelQueue: **done (partial scope)**.
-  - Crate `rust/pixel-queue`, shim `rust/record-harness-pixelqueue`, 17 cases with `--pin-clock`.
-  - `diff` **17/17**, `fuzz --seed 42` **9/9**, pre-gate deviation hunt **12/12**, `gate` passed
-    all 13 checks (coverage 60%).
-  - Ported: add/read/dedup, pause/start/clear, requeue, configure, setLoadData, stats, speed,
-    rate-limit penalty, burst guard, `_recordSend`, `placePixel`, load presets.
-  - Not ported: perpetual `queueLoop`/timing engine, `sendPixel`, `goThroughPixels`, `sortQueue`,
-    timeouts, `resolvePixel`, `placeTree`, `sendWarPackets`. Documented in ADR-033, not stubbed
-    silently in the port.
+- Waves 0, (a), (b), (c), (d parts 1-3) and **(e) complete**: **done**.
+- Resize gap closed in (d) part 3: Jimp bilinear hand-ported, 0 differing pixels on 5 real-PNG scales.
+- Wave (e) PixelQueue: **done (full timing engine, supersedes the earlier partial scope)**.
+  - Crate `rust/pixel-queue`, shim `rust/record-harness-pixelqueue`, **36 cases** with `--pin-clock`;
+    no cases skipped or reduced, `cases.jsonl` never hand-edited.
+  - `diff` **36/36**, `fuzz --seed 42` **9/9**, pre-gate deviation hunt **12/12**, `gate` passed
+    **13/13** checks with coverage **87%** (1560/1775 original lines; user required >85%).
+  - Ported: full `queueLoop`, `goThroughPixels`, `sendPixel`, `sortQueue`, `accurateTimeout` /
+    `benchmarkTimeout`, `resolvePixel`, `placePixel`, `placeTree`, `sendWarPackets`, dedup index,
+    skip-ahead, lag detection, war skipping, FRONT repair interleave, rate-limit/burst/pacing.
+  - Design per user approval: `Clock`/`Runtime`/`VirtualRuntime` and `BotPort`/`ConnectionPort`
+    traits; a real-time runtime and real network-backed bot are explicitly deferred (ADR-034).
 - Out of scope by user decision: `ppscript/*`, `PPScript.js`, `auth/Login.js` (`MAP.md`).
-- Next candidates: (g) network, (h) Electron shell. Wait for approval and a strategy decision.
+- Next: show the (g) network test strategy and wait for approval before implementing it.
 
 ## Open decision
 
-- The original `PixelQueue.js` has **no import of `pixelbot-core`**; its pacing helpers are
-  separate. The "reuse `pixelbot-core`" instruction cannot be met as a real dependency without
-  inventing a call site. Ask the user whether forced integration is still wanted.
+- Wave (g): test strategy must be shown and approved before starting. Options to present: recorded
+  packet flows through `Connection`/`PacketHandler` versus a local fake WebSocket server.
+- The original `PixelQueue.js` has **no import of `pixelbot-core`** (ADR-033/034). No forced
+  integration; `(g)` will implement `BotPort`/`ConnectionPort` against the real connection.
 
 ## Gate notes
 
@@ -34,6 +36,6 @@
 
 ## Links
 
-- `MAP.md`, `DECISIONS.md` (ADR-001..033), `GLOSSARY.md`.
+- `MAP.md`, `DECISIONS.md` (ADR-001..034), `GLOSSARY.md`.
 - `record-harness-pixelqueue/` and `record-harness-pixelqueue-tools/`.
-- `pixel-queue/src/port.rs` — the port; `pixel-queue/cases.jsonl` — 17 cases.
+- `pixel-queue/src/port.rs` — the port; `pixel-queue/cases.jsonl` — 36 cases.

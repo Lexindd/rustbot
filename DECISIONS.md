@@ -431,3 +431,44 @@ Consequences:
   gifuct-js starts from a zeroed canvas.
 - `diff` 10/10, `fuzz --seed 42` 9/9, pre-gate deviation hunt 9/9, `gate` passed all 13 checks
   (coverage 42%; the denominator includes the un-executed Modes/Canvas/NetUtil dependency chain).
+
+## ADR-034: Wave (e) complete — trait-based runtime and full timing engine
+
+Status: accepted (2026-11-29)
+Context: ADR-033 deliberately left the perpetual `queueLoop`, `sendPixel`, `goThroughPixels`,
+`sortQueue`, timeout/promise logic and resolve paths out of recorded scope. The user asked for the
+full engine and approved the design with two conditions: the clock/scheduler must sit behind a
+trait (virtual implementation now, real-time implementation deferred to a note), and the bot /
+connection dependencies must sit behind traits implemented by case-data stubs so wave (g) can
+later implement them against a real connection.
+Decision: `rust/pixel-queue/src/port.rs` now ports the whole engine. `Clock`, `Runtime` and
+`VirtualRuntime` provide virtual `Date.now()`, `setTimeout`, `setImmediate` and hrtime; a
+real-time implementation is explicitly deferred and documented here, not written. `BotPort` and
+`ConnectionPort` are implemented by `CaseBot` / `CaseConnection` from case data only; wave (g)
+will implement the same traits for the real connection. No `pixelbot-core` dependency is forced:
+the compiled `PixelQueue.js` has no such import and ADR-033's boundary stays valid.
+The harness `rust/record-harness-pixelqueue/index.js` loads the real compiled modules (no fake
+substitution), installs a non-writable virtual `Date`, pins the CPU-dependent `hrtime` benchmark
+to 1 ms, and drives every awaited operation with `settle()` so virtual timers advance while JS
+awaits. The harness installs no-op instance overrides for the perpetual `queueLoop` and for
+`accurateTimeout` (which records the callback in a deterministic pending-call queue), while the
+`loop`/`through` ops call the real prototype methods so the engine bodies are really executed and
+counted in coverage. The port reproduces the harness's observable snapshot rules: `timestamps`, `emits`,
+`stats`, `data` objects and `resolves` are live references, while `logs` and `connection` are
+copies; microtask-boundary effects (send completion after `await resolvePixel`/`await emit`) are
+deferred to `flush_deferred()` so they appear only in live-reference fields. `accurateTimeout`
+clamps invalid times, advances the virtual clock and schedules the callback; `queueLoop` and
+the lag callback are driven by virtual timers; `goThroughPixels` includes skip-ahead, lag
+detection, war skipping, dedup index updates and FRONT repair interleave.
+Consequences:
+- 36 sequences in `inputs.jsonl`; none skipped or reduced. `diff` **36/36**, `fuzz --seed 42`
+  **9/9**, pre-gate deviation hunt **12/12**, `gate` passed all 13 checks with coverage
+  **87%** (1560/1775 original lines) — above the user's >85% requirement.
+- A pre-gate deviation probe (`speed` below `bot.rate`) exposed a missing warning; it was fixed
+  against the original, and the hunt now agrees 12/12. No recorded answer was hardcoded and
+  `cases.jsonl` was never hand-edited.
+- The remaining unexecuted lines are documented by the gate report (invalid-timeout clamp,
+  benchmark loop internals, rare branch guards). They are real code paths not reached by the
+  current sequences, not silent stubs in the port.
+- Real-time `Clock`/`Runtime` and real `BotPort` implementations are intentionally deferred;
+  this ADR is the note required by the user's approval.
